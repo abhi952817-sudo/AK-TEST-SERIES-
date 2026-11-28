@@ -4783,7 +4783,7 @@ fun ResultScreen(viewModel: NEETViewModel) {
                         targetExam = scoringExam,
                         questions = questions,
                         userAnswers = userAnswers,
-                        enforceOfficialAttemptLimits = activeTest.isOfficial
+                        enforceOfficialAttemptLimits = activeTest?.isOfficial == true
                     )
                 }
             }
