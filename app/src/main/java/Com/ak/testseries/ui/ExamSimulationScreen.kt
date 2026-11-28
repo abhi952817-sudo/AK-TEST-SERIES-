@@ -342,11 +342,15 @@ fun ExamSimulationScreen(
                                     examName = targetExamName,
                                     sectionNameOrId = question.section,
                                     subjectName = question.subject
-                                ) ?: 10
-                                val limitMsg = if (isHindi) {
+                                )
+                                val limitMsg = if (limit != null && isHindi) {
                                     "${question.subject.ifBlank { "इस विषय" }} के ${question.section} में अधिकतम $limit प्रश्नों की अनुमति है!"
-                                } else {
+                                } else if (limit != null) {
                                     "Attempt limit reached: Max $limit questions allowed in ${question.subject.ifBlank { "this section" }}"
+                                } else if (isHindi) {
+                                    "इस प्रश्न का उत्तर अभी चयनित नहीं हो सका।"
+                                } else {
+                                    "This answer could not be selected."
                                 }
                                 Toast.makeText(
                                     context,
