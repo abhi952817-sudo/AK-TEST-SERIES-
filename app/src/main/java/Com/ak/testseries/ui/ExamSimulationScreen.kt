@@ -1031,36 +1031,6 @@ private fun ExamQuestionPageView(
             }
         }
 
-        // Section B optional limit notice
-        if (question.section.contains("B", ignoreCase = true)) {
-            Surface(
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        Icons.Rounded.Info,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = if (isHindi) "सेक्शन B (वैकल्पिक): अनुभाग में से अधिकतम 10 प्रश्नों को हल करें"
-                        else "Section B (Optional): Attempt any 10 out of 15 questions",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-            }
-        }
-
         // Question Statement Card
         Card(
             modifier = Modifier.fillMaxWidth(),
