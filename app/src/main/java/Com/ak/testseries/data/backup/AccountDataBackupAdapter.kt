@@ -251,7 +251,7 @@ object AccountDataBackupAdapter {
             status = json.optString("status", "Published"),
             aiConfidence = json.optInt("aiConfidence", 100),
             uploaderId = json.optString("uploaderId", ""),
-            targetExam = json.optString("targetExam", "NEET"),
+            targetExam = json.optString("targetExam", ""),
             durationMinutes = json.optInt("durationMinutes", 0),
             classLevel = json.optString("classLevel", "All"),
             chapter = json.optString("chapter", "All"),
