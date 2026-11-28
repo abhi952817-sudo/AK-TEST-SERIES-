@@ -1400,9 +1400,6 @@ object UniversalExamRegistry {
     fun getMaximumAttemptQuestionsCountForSubject(examName: String, subjectNameOrId: String): Int? {
         val config = findExamByNameOrShortName(examName) ?: return null
         val clean = subjectNameOrId.trim()
-        if (clean.equals("biology", ignoreCase = true) && (config.shortName.equals("NEET", ignoreCase = true) || config.examId.contains("neet", ignoreCase = true))) {
-            return 90
-        }
         val allPapers = config.stages.flatMap { it.papers }
         val subject = allPapers.flatMap { it.subjects }.find {
             it.subjectId.equals(clean, ignoreCase = true) ||
@@ -1487,13 +1484,17 @@ object UniversalExamRegistry {
         val qText = if (totalCompQs < totalPaperQs) "$totalCompQs/$totalPaperQs Qs" else "$totalCompQs Qs"
         val marksText = if (totalMarks == totalMarks.toLong().toDouble()) "${totalMarks.toLong()} Marks" else "$totalMarks Marks"
         val durationText = "${duration} Mins"
-        val markingText = firstSec?.let { section ->
-            val pos = section.positiveMarks
-            val neg = section.negativeMarks
-            val posText = if (pos == pos.toLong().toDouble()) pos.toLong().toString() else String.format(java.util.Locale.US, "%.2f", pos).trimEnd('0').trimEnd('.')
-            val negText = if (neg == neg.toLong().toDouble()) neg.toLong().toString() else String.format(java.util.Locale.US, "%.2f", neg).trimEnd('0').trimEnd('.')
-            if (neg == 0.0) "(+$posText, 0 -ve)" else "(+$posText, -$negText)"
-        } ?: "Marking policy pending verification"
+        val markingText = if (!config.verified) {
+            "Marking policy pending verification"
+        } else {
+            firstSec?.let { section ->
+                val pos = section.positiveMarks
+                val neg = section.negativeMarks
+                val posText = if (pos == pos.toLong().toDouble()) pos.toLong().toString() else String.format(java.util.Locale.US, "%.2f", pos).trimEnd('0').trimEnd('.')
+                val negText = if (neg == neg.toLong().toDouble()) neg.toLong().toString() else String.format(java.util.Locale.US, "%.2f", neg).trimEnd('0').trimEnd('.')
+                if (neg == 0.0) "(+$posText, 0 -ve)" else "(+$posText, -$negText)"
+            } ?: "Marking policy pending verification"
+        }
 
         return "$qText • $marksText • $durationText • $markingText"
     }
