@@ -4700,15 +4700,21 @@ fun ResultScreen(viewModel: NEETViewModel) {
                         }
                     }
                 }
-                Com.ak.testseries.exam.ExamScoringEngine.evaluateTestAttempt(
-                    targetExam = activeTest?.targetExam ?: "NEET UG",
-                    questions = questions,
-                    userAnswers = userAnswers,
-                    timeSpentSeconds = result.timeSpentSeconds
-                )
+                val scoringExam = activeTest?.targetExam?.trim().orEmpty()
+                if (scoringExam.isBlank()) null else {
+                    Com.ak.testseries.exam.ExamScoringEngine.evaluateTestAttempt(
+                        targetExam = scoringExam,
+                        questions = questions,
+                        userAnswers = userAnswers,
+                        timeSpentSeconds = result.timeSpentSeconds,
+                        enforceOfficialAttemptLimits = activeTest?.isOfficial == true
+                    )
+                }
             }
-            val penaltyTotal = breakdown.negativeMarksPenalty
-            val penaltyStr = if (penaltyTotal <= 0.0) "0" else "-${Com.ak.testseries.exam.ExamScoringEngine.formatMark(penaltyTotal)}"
+            val penaltyStr = breakdown?.let { score ->
+                if (score.negativeMarksPenalty <= 0.0) "0"
+                else "-${Com.ak.testseries.exam.ExamScoringEngine.formatMark(score.negativeMarksPenalty)}"
+            } ?: "—"
 
             Card(
                 modifier = Modifier
@@ -4771,11 +4777,15 @@ fun ResultScreen(viewModel: NEETViewModel) {
                         }
                     }
                 }
-                Com.ak.testseries.exam.ExamScoringEngine.evaluateSubjectBreakdown(
-                    targetExam = activeTest?.targetExam ?: "NEET UG",
-                    questions = questions,
-                    userAnswers = userAnswers
-                )
+                val scoringExam = activeTest?.targetExam?.trim().orEmpty()
+                if (scoringExam.isBlank()) emptyList() else {
+                    Com.ak.testseries.exam.ExamScoringEngine.evaluateSubjectBreakdown(
+                        targetExam = scoringExam,
+                        questions = questions,
+                        userAnswers = userAnswers,
+                        enforceOfficialAttemptLimits = activeTest?.isOfficial == true
+                    )
+                }
             }
 
             if (subjectStats.isNotEmpty()) {

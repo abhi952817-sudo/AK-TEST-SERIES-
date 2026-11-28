@@ -118,10 +118,37 @@ fun ExamSimulationScreen(
     }
 
     val currentTest = activeTest!!
-    val targetExamName = currentTest.targetExam.ifBlank { "NEET UG" }
-    val (posMark, negMark) = remember(targetExamName) {
-        ExamScoringEngine.getMarkingScheme(targetExamName)
+    val targetExamName = currentTest.targetExam.trim()
+    if (targetExamName.isBlank()) {
+        Box(
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = if (isHindi) "इस टेस्ट की परीक्षा पहचान उपलब्ध नहीं है। स्कोरिंग रोक दी गई है।"
+                else "This test has no exam identity. Scoring has been blocked.",
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+        return
     }
+    val scoringScheme = remember(targetExamName) {
+        runCatching { ExamScoringEngine.getMarkingScheme(targetExamName) }.getOrNull()
+    }
+    if (scoringScheme == null) {
+        Box(
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = if (isHindi) "इस परीक्षा की सत्यापित स्कोरिंग नीति उपलब्ध नहीं है।"
+                else "No verified scoring policy is available for this exam.",
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+        return
+    }
+    val (posMark, negMark) = scoringScheme
 
     // Pager State for horizontal swipeable questions
     val pagerState = rememberPagerState(
@@ -315,11 +342,15 @@ fun ExamSimulationScreen(
                                     examName = targetExamName,
                                     sectionNameOrId = question.section,
                                     subjectName = question.subject
-                                ) ?: 10
-                                val limitMsg = if (isHindi) {
+                                )
+                                val limitMsg = if (limit != null && isHindi) {
                                     "${question.subject.ifBlank { "इस विषय" }} के ${question.section} में अधिकतम $limit प्रश्नों की अनुमति है!"
-                                } else {
+                                } else if (limit != null) {
                                     "Attempt limit reached: Max $limit questions allowed in ${question.subject.ifBlank { "this section" }}"
+                                } else if (isHindi) {
+                                    "इस प्रश्न का उत्तर अभी चयनित नहीं हो सका।"
+                                } else {
+                                    "This answer could not be selected."
                                 }
                                 Toast.makeText(
                                     context,
@@ -999,36 +1030,6 @@ private fun ExamQuestionPageView(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
-            }
-        }
-
-        // Section B optional limit notice
-        if (question.section.contains("B", ignoreCase = true)) {
-            Surface(
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        Icons.Rounded.Info,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = if (isHindi) "सेक्शन B (वैकल्पिक): अनुभाग में से अधिकतम 10 प्रश्नों को हल करें"
-                        else "Section B (Optional): Attempt any 10 out of 15 questions",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 }
             }

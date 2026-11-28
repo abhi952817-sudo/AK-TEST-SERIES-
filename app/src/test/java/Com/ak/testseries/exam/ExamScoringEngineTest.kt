@@ -411,11 +411,40 @@ class ExamScoringEngineTest {
         assertEquals(0, breakdown.wrongCount)
         assertEquals(20.0, breakdown.positiveMarksEarned, 0.001)
         assertEquals(0.0, breakdown.negativeMarksPenalty, 0.001)
-        assertEquals(5, UniversalExamRegistry.getMaximumAttemptQuestionsCountForSection(
-            examName = "JEE Main",
-            sectionNameOrId = "Section B",
-            subjectName = "Physics"
-        ))
+        assertNull(
+            "JEE Main 2026 Section B is fully compulsory, so it must not expose an optional-attempt cap",
+            UniversalExamRegistry.getMaximumAttemptQuestionsCountForSection(
+                examName = "JEE Main",
+                sectionNameOrId = "Section B",
+                subjectName = "Physics"
+            )
+        )
+    }
+
+    @Test
+    fun testNeetVariablePracticeQuestionCountsUseSamePerQuestionPolicy() {
+        for (count in listOf(12, 45, 90, 180, 200)) {
+            val questions = (1..count).map { index ->
+                createQuestion(
+                    id = "neet_practice_$index",
+                    correctAnswer = "A",
+                    subject = "Physics",
+                    section = if (index % 2 == 0) "SECTION_B" else "SECTION_A"
+                )
+            }
+            val answers = questions.associate { it.id to "A" }
+            val result = ExamScoringEngine.evaluateTestAttempt(
+                targetExam = "NEET UG",
+                questions = questions,
+                userAnswers = answers,
+                timeSpentSeconds = 300
+            )
+            assertEquals(count, result.totalQuestions)
+            assertEquals(count, result.attemptedCount)
+            assertEquals(count, result.correctCount)
+            assertEquals(count * 4.0, result.finalScore, 0.001)
+            assertEquals(count * 4.0, result.maxScore, 0.001)
+        }
     }
 
     @Test
