@@ -3689,19 +3689,21 @@ class NEETViewModel(application: Application) : AndroidViewModel(application) {
         val question = questions.find { it.id == questionId }
         val test = _activeTest.value
         if (question != null && test != null) {
-            val limit = Com.ak.testseries.exam.UniversalExamRegistry.getMaximumAttemptQuestionsCountForSection(
-                examName = test.targetExam,
-                sectionNameOrId = question.section,
-                subjectName = question.subject
-            )
-            if (limit != null) {
-                val answeredInSectionCount = questions.count { q ->
-                    q.section.equals(question.section, ignoreCase = true) &&
-                    (question.subject.isBlank() || q.subject.equals(question.subject, ignoreCase = true)) &&
-                    _userAnswers.value.containsKey(q.id) && q.id != questionId
-                }
-                if (answeredInSectionCount >= limit) {
-                    return false
+            if (test.isOfficial) {
+                val limit = Com.ak.testseries.exam.UniversalExamRegistry.getMaximumAttemptQuestionsCountForSection(
+                    examName = test.targetExam,
+                    sectionNameOrId = question.section,
+                    subjectName = question.subject
+                )
+                if (limit != null) {
+                    val answeredInSectionCount = questions.count { q ->
+                        q.section.equals(question.section, ignoreCase = true) &&
+                        (question.subject.isBlank() || q.subject.equals(question.subject, ignoreCase = true)) &&
+                        _userAnswers.value.containsKey(q.id) && q.id != questionId
+                    }
+                    if (answeredInSectionCount >= limit) {
+                        return false
+                    }
                 }
             }
         }
