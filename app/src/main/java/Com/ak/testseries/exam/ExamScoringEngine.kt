@@ -102,7 +102,8 @@ object ExamScoringEngine {
         targetExam: String,
         questions: List<QuestionEntity>,
         userAnswers: Map<String, String>,
-        timeSpentSeconds: Long
+        timeSpentSeconds: Long,
+        enforceOfficialAttemptLimits: Boolean = false
     ): ScoreBreakdown {
         val (posMark, negMark) = getMarkingScheme(targetExam)
         var correct = 0
@@ -139,11 +140,13 @@ object ExamScoringEngine {
                 unanswered++
             } else {
                 val secKey = "${question.subject.lowercase().trim()}_${question.section.lowercase().trim()}"
-                val secLimit = UniversalExamRegistry.getMaximumAttemptQuestionsCountForSection(
-                    examName = targetExam,
-                    sectionNameOrId = question.section,
-                    subjectName = question.subject
-                )
+                val secLimit = if (enforceOfficialAttemptLimits) {
+                    UniversalExamRegistry.getMaximumAttemptQuestionsCountForSection(
+                        examName = targetExam,
+                        sectionNameOrId = question.section,
+                        subjectName = question.subject
+                    )
+                } else null
                 val currentAttempts = sectionAttemptCounts.getOrDefault(secKey, 0)
                 if (secLimit != null && currentAttempts >= secLimit) {
                     // Surplus question in optional section - ignored per official exam rules
@@ -165,7 +168,7 @@ object ExamScoringEngine {
             }
         }
 
-        if (!isMultiScheme) {
+        if (enforceOfficialAttemptLimits && !isMultiScheme) {
             val maxAllowedQs = UniversalExamRegistry.getMaximumAttemptQuestionsCountForExam(targetExam)
             val effectiveCount = if (maxAllowedQs != null && questions.size > maxAllowedQs) {
                 maxAllowedQs
