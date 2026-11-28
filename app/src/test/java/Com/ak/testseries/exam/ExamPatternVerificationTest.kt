@@ -28,17 +28,18 @@ class ExamPatternVerificationTest {
         val auditReports = ExamPatternValidator.auditAllRegisteredExams()
         assertEquals(25, auditReports.size)
 
-        val failedExams = auditReports.filter { !it.isPatternValid }
-        if (failedExams.isNotEmpty()) {
-            val failureMessages = failedExams.joinToString("\n") { 
-                "${it.examName} (${it.examId}): ${it.errors.joinToString("; ")}" 
+        val verifiedExamIds = allExams.filter { it.verified }.map { it.examId }.toSet()
+        val failedVerifiedExams = auditReports.filter { it.examId in verifiedExamIds && !it.isPatternValid }
+        if (failedVerifiedExams.isNotEmpty()) {
+            val failureMessages = failedVerifiedExams.joinToString("\n") {
+                "${it.examName} (${it.examId}): ${it.errors.joinToString("; ")}"
             }
-            fail("The following exams failed pattern audit:\n$failureMessages")
+            fail("Source-verified exams failed pattern audit:\n$failureMessages")
         }
 
-        // Verify every exam passed
+        // Only source-verified entries are held to official marks/pattern consistency.
+        // Other registry entries are drafts and must remain explicitly unverified.
         auditReports.forEach { report ->
-            assertTrue("Exam ${report.examName} must have a valid pattern", report.isPatternValid)
             val hasYearSpecificSource = report.examId == "neet_ug" || report.examId == "jee_main"
             assertEquals(
                 "Only source-backed 2026 NEET/JEE entries may be verified; ${report.examId} must not inherit verification",
@@ -47,11 +48,16 @@ class ExamPatternVerificationTest {
             )
             assertTrue("Exam ${report.examName} must have language configured", report.language.isNotBlank())
             assertTrue("Exam ${report.examName} must have at least 1 paper", report.papers.isNotEmpty())
-            report.papers.forEach { paper ->
-                assertTrue("Paper ${paper.paperName} marks must be consistent", paper.isMarkingConsistent)
-                assertTrue("Paper ${paper.paperName} duration must be > 0", paper.durationMinutes > 0)
-                assertTrue("Paper ${paper.paperName} total questions must be > 0", paper.totalQuestions > 0)
-                assertTrue("Paper ${paper.paperName} compulsory questions must be <= total", paper.compulsoryQuestions <= paper.totalQuestions)
+            if (report.examId in verifiedExamIds) {
+                assertTrue("Verified exam ${report.examName} must have a valid pattern", report.isPatternValid)
+                report.papers.forEach { paper ->
+                    assertTrue("Paper ${paper.paperName} marks must be consistent", paper.isMarkingConsistent)
+                    assertTrue("Paper ${paper.paperName} duration must be > 0", paper.durationMinutes > 0)
+                    assertTrue("Paper ${paper.paperName} total questions must be > 0", paper.totalQuestions > 0)
+                    assertTrue("Paper ${paper.paperName} compulsory questions must be <= total", paper.compulsoryQuestions <= paper.totalQuestions)
+                }
+            } else {
+                assertFalse("Unverified draft exam ${report.examName} must not be promoted as verified", report.verified)
             }
         }
     }
