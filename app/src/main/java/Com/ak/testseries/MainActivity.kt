@@ -4707,7 +4707,7 @@ fun ResultScreen(viewModel: NEETViewModel) {
                         questions = questions,
                         userAnswers = userAnswers,
                         timeSpentSeconds = result.timeSpentSeconds,
-                        enforceOfficialAttemptLimits = activeTest.isOfficial
+                        enforceOfficialAttemptLimits = activeTest?.isOfficial == true
                     )
                 }
             }
