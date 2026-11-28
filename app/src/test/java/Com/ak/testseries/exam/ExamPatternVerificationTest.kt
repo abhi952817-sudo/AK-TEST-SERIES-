@@ -228,10 +228,10 @@ class ExamPatternVerificationTest {
 
         // Verify specific calculated subtitles come directly from registry
         val neetSub = UniversalExamRegistry.getExamDisplaySubtitleByName("NEET UG")
-        assertTrue("NEET subtitle should indicate 180/200 Qs and 720 Marks: $neetSub", neetSub.contains("180 Qs • 720 Marks • 180 Mins (+4, -1)"))
+        assertTrue("NEET subtitle should indicate 180 compulsory Qs and 720 Marks: $neetSub", neetSub.contains("180 Qs • 720 Marks • 180 Mins • (+4, -1)"))
 
         val jeeSub = UniversalExamRegistry.getExamDisplaySubtitleByName("JEE Main")
-        assertTrue("JEE subtitle should indicate 75/90 Qs and 300 Marks: $jeeSub", jeeSub.contains("75 Qs • 300 Marks • 180 Mins (+4, -1)"))
+        assertTrue("JEE subtitle should indicate 75 compulsory Qs and 300 Marks: $jeeSub", jeeSub.contains("75 Qs • 300 Marks • 180 Mins • (+4, -1)"))
 
         listOf("CUET UG", "GATE", "CTET").forEach { examName ->
             val subtitle = UniversalExamRegistry.getExamDisplaySubtitleByName(examName)
