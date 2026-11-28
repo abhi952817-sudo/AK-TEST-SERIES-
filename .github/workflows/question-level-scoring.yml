@@ -1,5 +1,9 @@
 name: Question-Level Scoring CI
 
+concurrency:
+  group: question-level-scoring-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 on:
   pull_request:
     branches: ["feature/universal-exam-policy-engine-2026-11-20"]
