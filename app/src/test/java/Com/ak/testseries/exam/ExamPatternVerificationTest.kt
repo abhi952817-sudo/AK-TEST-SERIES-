@@ -39,7 +39,12 @@ class ExamPatternVerificationTest {
         // Verify every exam passed
         auditReports.forEach { report ->
             assertTrue("Exam ${report.examName} must have a valid pattern", report.isPatternValid)
-            assertTrue("Exam ${report.examName} must be marked verified = true", report.verified)
+            val hasYearSpecificSource = report.examId == "neet_ug" || report.examId == "jee_main"
+            assertEquals(
+                "Only source-backed 2026 NEET/JEE entries may be verified; ${report.examId} must not inherit verification",
+                hasYearSpecificSource,
+                report.verified
+            )
             assertTrue("Exam ${report.examName} must have language configured", report.language.isNotBlank())
             assertTrue("Exam ${report.examName} must have at least 1 paper", report.papers.isNotEmpty())
             report.papers.forEach { paper ->
@@ -63,25 +68,19 @@ class ExamPatternVerificationTest {
         assertTrue(neet.verified)
 
         val paper = neet.stages.first().papers.first()
-        assertEquals(200, paper.durationMinutes)
+        assertEquals(180, paper.durationMinutes)
         assertEquals(720.0, paper.totalMarks, 0.001)
         assertEquals(4, paper.subjects.size) // Physics, Chemistry, Botany, Zoology
 
-        // Each subject: Section A (35 Qs, 35 comp, +4, -1), Section B (15 Qs, 10 comp, +4, -1)
+        // NEET UG 2026: 45 compulsory questions per subject; no optional Section B.
         paper.subjects.forEach { subj ->
-            assertEquals(2, subj.sections.size)
-            val secA = subj.sections[0]
-            val secB = subj.sections[1]
-
-            assertEquals(35, secA.totalQuestions)
-            assertEquals(35, secA.compulsoryQuestions)
-            assertEquals(4.0, secA.positiveMarks, 0.001)
-            assertEquals(1.0, secA.negativeMarks, 0.001)
-
-            assertEquals(15, secB.totalQuestions)
-            assertEquals(10, secB.compulsoryQuestions) // Attempt any 10 rule
-            assertEquals(4.0, secB.positiveMarks, 0.001)
-            assertEquals(1.0, secB.negativeMarks, 0.001)
+            assertEquals(1, subj.sections.size)
+            val section = subj.sections.single()
+            assertEquals(45, section.totalQuestions)
+            assertEquals(45, section.compulsoryQuestions)
+            assertEquals(4.0, section.positiveMarks, 0.001)
+            assertEquals(1.0, section.negativeMarks, 0.001)
+            assertEquals(QuestionType.MCQ_SINGLE, section.questionType)
         }
 
         val totalAttempted = paper.subjects.sumOf { s -> s.sections.sumOf { it.compulsoryQuestions } }
@@ -105,8 +104,7 @@ class ExamPatternVerificationTest {
         assertEquals(300.0, paper.totalMarks, 0.001)
         assertEquals(3, paper.subjects.size) // Physics, Chemistry, Mathematics
 
-        // Section A (20 MCQs, 20 comp, +4, -1, 4 options)
-        // Section B (10 NVQs, 5 comp, +4, -1, 0 options)
+        // Section A (20 compulsory MCQs) and Section B (5 compulsory numerical questions).
         paper.subjects.forEach { subj ->
             assertEquals(2, subj.sections.size)
             val secA = subj.sections[0]
@@ -117,9 +115,9 @@ class ExamPatternVerificationTest {
             assertEquals(4, secA.optionsCount)
             assertEquals(QuestionType.MCQ_SINGLE, secA.questionType)
 
-            assertEquals(10, secB.totalQuestions)
-            assertEquals(5, secB.compulsoryQuestions) // Attempt any 5 rule
-            assertEquals(0, secB.optionsCount) // Numerical value questions have 0 options
+            assertEquals(5, secB.totalQuestions)
+            assertEquals(5, secB.compulsoryQuestions)
+            assertEquals(0, secB.optionsCount)
             assertEquals(QuestionType.NUMERICAL_VALUE, secB.questionType)
         }
 
@@ -213,24 +211,30 @@ class ExamPatternVerificationTest {
             assertTrue("Subtitle for ${exam.examName} must contain Qs", subtitle.contains("Qs"))
             assertTrue("Subtitle for ${exam.examName} must contain Marks", subtitle.contains("Marks"))
             assertTrue("Subtitle for ${exam.examName} must contain Mins", subtitle.contains("Mins"))
-            assertTrue("Subtitle for ${exam.examName} must contain marking pattern", subtitle.contains("(+"))
+            if (exam.verified) {
+                assertTrue("Verified exam ${exam.examName} must show its configured marking pattern: $subtitle", subtitle.contains("(+"))
+            } else {
+                assertTrue(
+                    "Unverified exam ${exam.examName} must not claim an unverified marking policy: $subtitle",
+                    subtitle.contains("Marking policy pending verification")
+                )
+            }
         }
 
         // Verify specific calculated subtitles come directly from registry
         val neetSub = UniversalExamRegistry.getExamDisplaySubtitleByName("NEET UG")
-        assertTrue("NEET subtitle should indicate 180/200 Qs and 720 Marks: $neetSub", neetSub.contains("180/200 Qs • 720 Marks • 200 Mins (+4, -1)"))
+        assertTrue("NEET subtitle should show its verified 2026 pattern: $neetSub", neetSub.contains("180 Qs • 720 Marks • 180 Mins (+4, -1)"))
 
         val jeeSub = UniversalExamRegistry.getExamDisplaySubtitleByName("JEE Main")
-        assertTrue("JEE subtitle should indicate 75/90 Qs and 300 Marks: $jeeSub", jeeSub.contains("75/90 Qs • 300 Marks • 180 Mins (+4, -1)"))
+        assertTrue("JEE subtitle should show its verified 2026 pattern: $jeeSub", jeeSub.contains("75 Qs • 300 Marks • 180 Mins (+4, -1)"))
 
-        val cuetSub = UniversalExamRegistry.getExamDisplaySubtitleByName("CUET UG")
-        assertTrue("CUET subtitle should indicate 40/50 Qs and 200 Marks: $cuetSub", cuetSub.contains("40/50 Qs • 200 Marks • 45 Mins (+5, -1)"))
-
-        val gateSub = UniversalExamRegistry.getExamDisplaySubtitleByName("GATE")
-        assertTrue("GATE subtitle should indicate 65 Qs and 100 Marks: $gateSub", gateSub.contains("65 Qs • 100 Marks • 180 Mins (+1, -0.33)"))
-
-        val ctetSub = UniversalExamRegistry.getExamDisplaySubtitleByName("CTET")
-        assertTrue("CTET subtitle should indicate 0 negative marking: $ctetSub", ctetSub.contains("(+1, 0 -ve)"))
+        listOf("CUET UG", "GATE", "CTET").forEach { examName ->
+            val subtitle = UniversalExamRegistry.getExamDisplaySubtitleByName(examName)
+            assertTrue(
+                "$examName must not publish unverified marking values: $subtitle",
+                subtitle.contains("Marking policy pending verification")
+            )
+        }
     }
 
     @Test
