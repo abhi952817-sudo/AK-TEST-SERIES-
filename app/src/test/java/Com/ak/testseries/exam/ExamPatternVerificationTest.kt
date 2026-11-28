@@ -86,6 +86,10 @@ class ExamPatternVerificationTest {
         val totalAttempted = paper.subjects.sumOf { s -> s.sections.sumOf { it.compulsoryQuestions } }
         assertEquals(180, totalAttempted)
         assertEquals(720.0, totalAttempted * 4.0, 0.001)
+        assertNull(
+            "NEET Biology has 90 compulsory questions, not an optional-attempt cap",
+            UniversalExamRegistry.getMaximumAttemptQuestionsCountForSubject("NEET UG", "Biology")
+        )
     }
 
     @Test
@@ -229,14 +233,13 @@ class ExamPatternVerificationTest {
         val jeeSub = UniversalExamRegistry.getExamDisplaySubtitleByName("JEE Main")
         assertTrue("JEE subtitle should indicate 75/90 Qs and 300 Marks: $jeeSub", jeeSub.contains("75 Qs • 300 Marks • 180 Mins (+4, -1)"))
 
-        val cuetSub = UniversalExamRegistry.getExamDisplaySubtitleByName("CUET UG")
-        assertTrue("CUET subtitle should indicate 40/50 Qs and 200 Marks: $cuetSub", cuetSub.contains("40/50 Qs • 200 Marks • 45 Mins (+5, -1)"))
-
-        val gateSub = UniversalExamRegistry.getExamDisplaySubtitleByName("GATE")
-        assertTrue("GATE subtitle should indicate 65 Qs and 100 Marks: $gateSub", gateSub.contains("65 Qs • 100 Marks • 180 Mins (+1, -0.33)"))
-
-        val ctetSub = UniversalExamRegistry.getExamDisplaySubtitleByName("CTET")
-        assertTrue("CTET subtitle should indicate 0 negative marking: $ctetSub", ctetSub.contains("(+1, 0 -ve)"))
+        listOf("CUET UG", "GATE", "CTET").forEach { examName ->
+            val subtitle = UniversalExamRegistry.getExamDisplaySubtitleByName(examName)
+            assertTrue(
+                "$examName must not publish unverified marking values: $subtitle",
+                subtitle.contains("Marking policy pending verification")
+            )
+        }
     }
 
     @Test
