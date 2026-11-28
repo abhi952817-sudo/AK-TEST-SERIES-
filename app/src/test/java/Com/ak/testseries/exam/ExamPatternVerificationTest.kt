@@ -212,7 +212,14 @@ class ExamPatternVerificationTest {
             assertTrue("Subtitle for ${exam.examName} must contain Qs", subtitle.contains("Qs"))
             assertTrue("Subtitle for ${exam.examName} must contain Marks", subtitle.contains("Marks"))
             assertTrue("Subtitle for ${exam.examName} must contain Mins", subtitle.contains("Mins"))
-            assertTrue("Subtitle for ${exam.examName} must contain marking pattern", subtitle.contains("(+"))
+            if (exam.verified) {
+                assertTrue("Verified exam ${exam.examName} must show its configured marking pattern: $subtitle", subtitle.contains("(+"))
+            } else {
+                assertTrue(
+                    "Unverified exam ${exam.examName} must not claim an unverified marking policy: $subtitle",
+                    subtitle.contains("Marking policy pending verification")
+                )
+            }
         }
 
         // Verify specific calculated subtitles come directly from registry
