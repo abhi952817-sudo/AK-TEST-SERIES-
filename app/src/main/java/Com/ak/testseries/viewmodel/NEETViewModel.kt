@@ -3990,7 +3990,8 @@ class NEETViewModel(application: Application) : AndroidViewModel(application) {
                     targetExam = test.targetExam,
                     questions = questions,
                     userAnswers = answers,
-                    timeSpentSeconds = timeSpentTotal
+                    timeSpentSeconds = timeSpentTotal,
+                    enforceOfficialAttemptLimits = test.isOfficial
                 )
                 
                 val localCorrect = breakdown.correctCount
