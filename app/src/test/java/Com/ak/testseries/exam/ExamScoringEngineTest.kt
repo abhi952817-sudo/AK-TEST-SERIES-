@@ -411,11 +411,14 @@ class ExamScoringEngineTest {
         assertEquals(0, breakdown.wrongCount)
         assertEquals(20.0, breakdown.positiveMarksEarned, 0.001)
         assertEquals(0.0, breakdown.negativeMarksPenalty, 0.001)
-        assertEquals(5, UniversalExamRegistry.getMaximumAttemptQuestionsCountForSection(
-            examName = "JEE Main",
-            sectionNameOrId = "Section B",
-            subjectName = "Physics"
-        ))
+        assertNull(
+            "JEE Main 2026 Section B is fully compulsory, so it must not expose an optional-attempt cap",
+            UniversalExamRegistry.getMaximumAttemptQuestionsCountForSection(
+                examName = "JEE Main",
+                sectionNameOrId = "Section B",
+                subjectName = "Physics"
+            )
+        )
     }
 
     @Test
