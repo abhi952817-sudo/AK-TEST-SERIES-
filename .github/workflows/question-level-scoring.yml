@@ -1,8 +1,6 @@
 name: Question-Level Scoring CI
 
 on:
-  push:
-    branches: ["feature/question-level-scoring-strategy-2026-11-23"]
   pull_request:
     branches: ["feature/universal-exam-policy-engine-2026-11-20"]
 
