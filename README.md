@@ -825,3 +825,44 @@ Comparison baseline: `main`. "Ahead" means commits unique to that branch since t
 | 2026-11-29 | main | README blob `a9b77906d2871395325ffb907ef33dc8d5caec27` | To be recorded from update response | `README.md` only | Git branch comparison for 39 non-main heads; no test run in this documentation update | AUDIT INVENTORY ONLY |
 
 This register is not a final branch approval. Update it with exact branch HEADs, file-level findings, selected implementation, root cause, fixes, and exact-SHA test evidence as each work package is completed.
+
+
+## 28.6 Evidence-backed findings added during the first deep pass
+
+The following findings combine current source inspection and older branch audit documents. Historical findings are explicitly marked for revalidation against current source before any production-impacting fix.
+
+| ID | Domain | Evidence / finding | Classification | Next action |
+|---|---|---|---|---|
+| AUD-EXAM-001 | Registry verification | Historical all-exam audit found all 25 registry entries marked verified without year/source provenance. Current branch comparison shows the policy-engine branch changes registry/model/tests. | CONFIRMED HISTORICAL DEFECT; CURRENT STATE PARTLY CHANGED | Reconcile every current registry entry with exact source URL, cycle, stage/paper completeness and effective verification status. |
+| AUD-EXAM-002 | NEET/JEE pattern | Historical scoring audit documented stale NEET optional Section B/200-minute pattern and JEE Main 90-question pool/75 attempts. Current Universal branch contains 2026 compulsory patterns; main was updated in a later scoring cleanup. | STALE POLICY; CURRENT PARITY OPEN | Compare main and feature current registry + tests; remove only obsolete active policy, preserve versioned historical test policies. |
+| AUD-EXAM-003 | Incomplete exam hierarchy | Historical audit documented missing stages/papers for JEE Advanced, UPSC, CTET, SSC CGL, RRB ALP, UGC-NET and others. | CONFIRMED COVERAGE GAP IN HISTORICAL SNAPSHOT | Refresh official notices and map each stage/paper/section independently; do not treat 25 registry IDs as complete policy coverage. |
+| AUD-SCORE-001 | Competing models | Repository has `ExamConfig/UniversalExamRegistry` and legacy `ExamConfiguration/ScoringRule` models. The former is intended canonical; legacy model usage must be traced before removal. | DUPLICATE/OVERLAP RISK | Find constructors, serializers, DI bindings, repositories and runtime call sites; adapt at boundaries or retire only after zero active callers. |
+| AUD-SCORE-002 | Android/backend parity | Separate Kotlin and Node scoring implementations exist; historical audit found hardcoded exam/section rules and no complete golden-vector runtime wiring. | PARITY OPEN | Wire versioned policy and shared fixtures; require both suites to consume identical expected vectors. |
+| AUD-SYLL-001 | Syllabus resolver | Research audit found substring aliases merging UPSC/CDS/NDA and SSC variants, plus Class 11/12/Quant fallbacks for unknown exams/subjects. | CONFIRMED HISTORICAL DEFECT; CURRENT STATE TO REVALIDATE | Exact `examId + examYear + syllabusVersion` lookup; explicit NOT_CONFIGURED state; preserve NEET syllabus and progress data. |
+| AUD-SYLL-002 | Syllabus provenance | Research audit found JEE/UPSC/CDS/SSC estimated weightages without per-item official evidence and incomplete coverage for GATE/CUET/UGC-NET/RRB. | UNVERIFIED DATA RISK | Keep estimates labelled non-official; never feed them into official scoring, question generation or ranking. |
+| AUD-FS-001 | Firestore database split | Historical database audit found Android helper configured for named DB `9fa...`, backend Functions configured for a different named DB `4a...`, while direct no-argument Android SDK calls target `(default)`. | HIGH-SEVERITY DATABASE CONSISTENCY RISK; REVALIDATION REQUIRED | Trace all active Android direct SDK calls, helper, Functions, rules/index targets, Storage, backup and emulator tests. Do not change database IDs or migrate data until live project/database identity is confirmed. |
+| AUD-FS-002 | Silent database fallback | Historical audit found FirestoreHelper silently falling back to `(default)` when named DB initialization failed. | FAIL-OPEN / ROUTING RISK; REVALIDATION REQUIRED | Fail closed with a visible initialization error after checking current intended database and all call sites. |
+| AUD-FS-003 | Direct Firestore bypass | Historical audit found direct calls in AnalyticsManager, CommunityUI, CommunityAdminUI, AdminPanelScreen and TestReviewScreen bypassing FirestoreHelper. | DUPLICATE ACCESS PATHS | Route each operation through one approved database provider only after data target and rules are verified. |
+| AUD-COM-001 | Community branch overlap | Multiple community branches change the same Community screens, ViewModel, backend index, Firestore rules, indexes and Storage rules. | DUPLICATE/OVERLAP RISK | Compare callable contracts and UI ownership; choose one server-authoritative share/doubt/quiz/report implementation and retain unique features only. |
+| AUD-AI-001 | Provider/key architecture | Gemini, Student connector, PDF and provider branches overlap on ViewModel, provider clients, key stores, prompt routing, build config and backup exclusions. | SECURITY + DUPLICATION RISK | One Student key store, Admin secrets server-only, one provider transport, server-enforced quotas and real provider usage metadata. |
+| AUD-DB-001 | Room migrations | Several scoring/Gemini/PDF/integration branches modify Room entities, migrations and schema JSON. Historical tracker records missing exported schemas for legacy versions <=14. | DATA-LOSS BLOCKER UNTIL PROVEN | Compare schema JSON and migration paths; run upgrades from every supported version with existing data fixtures. No destructive fallback. |
+| AUD-CI-001 | Workflow duplication | Several branches add Android, community, scoring, ranking and provider workflows; current branch inventory shows multiple divergent workflow files. | CI NOISE / DUPLICATE EXECUTION RISK | Normalize triggers, path filters, concurrency and task coverage; group failed runs by root error and exact SHA. |
+
+### 28.7 First-pass source-of-truth decision
+
+- **Exam pattern/scoring:** `UniversalExamRegistry` + versioned `ScoringPolicyResolver` + shared golden vectors is the intended canonical path. `ExamConfiguration/ScoringRule` remains under audit; do not delete it until active use and serialization compatibility are resolved.
+- **Syllabus:** preserve the source-backed `NeetUg2026Syllabus` and existing syllabus progress UI. `SyllabusCatalog` must become a version-aware resolver; generic fallback catalogs are not official truth.
+- **Community:** use server-authoritative callables and protected answer keys; UI-only validation is not sufficient. No community branch is approved wholesale.
+- **Firestore:** no current database ID is approved by this source audit alone. Repository history shows conflicting IDs and direct default-database access. A live Firebase inventory/backup check is required before any consolidation.
+- **AI:** Admin secrets remain server-side; Student BYOK must use one protected store. Client BuildConfig/plaintext/URL-key variants are not acceptable.
+- **Ranking:** one server-authoritative ranking engine with exam isolation, eligibility, idempotency, privacy, and explicit unavailable state. XP/streaks remain separate from competitive score.
+
+### 28.8 Next root-cause sequence
+
+1. Capture exact current HEAD SHA for all 39 non-main branches and compare again before each code decision.
+2. Build a symbol-level call graph for exam registry, legacy exam configuration, scoring engines, policy resolvers, syllabus resolvers and Firestore providers.
+3. Build an overlap matrix showing every branch/file/function that changes each shared symbol; identify which version is called by production code.
+4. Reconcile scoring and syllabus data against official source packets, keeping year/cycle versions distinct.
+5. Trace Firestore and AI security boundaries before porting any integration branch.
+6. Fix confirmed shared roots on a controlled integration branch or main only where explicitly requested; add regression tests before each fix.
+7. Update this README with before/after SHAs, exact test counts, CI links, and closure evidence. Do not close an issue because its test was weakened or its workflow was skipped.
