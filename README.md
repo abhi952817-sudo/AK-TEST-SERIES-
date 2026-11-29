@@ -739,6 +739,15 @@ See the repository's existing development and audit records:
 
 ## Operating rules
 
+## Delivery sequence (user-approved priority)
+
+1. Finish and verify **NEET UG 2026** end-to-end.
+2. Finish and verify **JEE Main 2026** end-to-end.
+3. Only after both are closed, consolidate their proven rules into the **Universal Exam Core** and expand to other exams.
+
+Do not widen exam coverage or merge a universal scoring branch while either NEET/JEE gate is open. A registry entry or pattern unit test alone is not completion. Each exam must pass source/syllabus, question format, scoring, Android/backend parity, attempt/submission/result, ranking isolation, bilingual UI, regression and target-device checks.
+
+
 - Audit every visible branch against current `main`, but decide file-by-file and symbol-by-symbol. Never merge a divergent branch wholesale.
 - `UniversalExamRegistry` plus versioned policy resolvers is the intended canonical source for exam identity, year/cycle, stages, papers, sections, question types, duration, marking, and verification. Syllabus catalogs own syllabus hierarchy/content, not scoring.
 - Android Kotlin and backend Node implementations may be separate, but must follow the same versioned contract and pass shared golden-vector parity tests.
@@ -752,8 +761,8 @@ See the repository's existing development and audit records:
 | ID | Priority | Area | Current finding / root-cause hypothesis | Classification | Next action / closure proof |
 |---|---|---|---|---|---|
 
-| A02 | BLOCKER | Scoring duplication | `UniversalExamRegistry/ExamConfig` and legacy `ExamConfiguration/ScoringRule` coexist. Duplicate runtime ownership is not yet proven; active call sites and serialization use need tracing. | DUPLICATE/OVERLAP RISK | Build call-site map; select one canonical policy contract; retire/adapt legacy model only after no active callers and compatibility tests. |
-| A03 | BLOCKER | NEET/JEE scoring parity | Old optional Section B caps, fixed question totals, +4/-1 defaults, and blank-exam-to-NEET fallbacks have appeared in older code. Main and feature were changed separately; exact current parity still needs verification. | STALE POLICY / PARITY OPEN | Search all branches and active app/backend/PDF/ranking/UI paths. Keep year-specific historical rules only when versioned and sourced. Run Kotlin/Node golden vectors. |
+| A02 | BLOCKER | NEET UG + JEE Main end-to-end readiness | Registry entries and pattern tests exist, but full student-flow and exact Android/backend scoring parity are not yet proven. Main has both a configured `calculateScore(ExamConfig, ...)` path and a separate generic `evaluateTestAttempt` path; backend `examScoring.js` still contains hardcoded exam/section marking heuristics. The 2026 NEET/JEE pattern assertions alone do not prove numerical answer handling, section mapping, submission, result, ranking, bilingual content, syllabus coverage, or device UX. | INCOMPLETE / INTEGRATION RISK | First close NEET UG 2026 and JEE Main 2026 separately: official source + syllabus coverage, pattern/section/question-type validation, configured scoring, numerical response rules, Kotlin/Node parity using shared golden fixtures, test lifecycle, result/ranking isolation, and student UI flow. No universal expansion until both pass their gates. |
+| A03 | BLOCKER | Universal scoring ownership and parity | `UniversalExamRegistry/ExamConfig`, legacy `ExamConfiguration/ScoringRule`, Android scoring entry points, and backend hardcoded `getMarkingSchemeForExam/Question` logic coexist. The legacy data model appears only as a declaration in the current code-search sample, but full repository/call-site/serialization/DI tracing is still required before removal. A versioned `ScoringPolicyResolver` exists on divergent feature branches but is not present in current `main` and is not yet proven wired end-to-end. | DUPLICATE/OVERLAP + CONTRACT GAP | After NEET/JEE gates pass, select one canonical versioned policy contract; trace all active callers, serializers, persisted test contracts and backend callables; port only required resolver logic; run shared Kotlin/Node golden vectors. Do not merge either divergent scoring branch wholesale. |
 | A04 | HIGH | Exam hierarchy & syllabus | Historical audit found incomplete stage/paper coverage and generic aliases/fallbacks that can mix UPSC/CDS/NDA or SSC variants. | COVERAGE GAP / UNVERIFIED DATA RISK | Verify exact `examId + examYear + syllabusVersion`; unknown mappings must return explicit NOT_CONFIGURED. Preserve verified NEET 2026 syllabus and progress. |
 | A05 | BLOCKER | Firestore identity | Historical audit found different named database IDs in Android helper and backend, plus direct default-database SDK paths. Current live target is not yet proven. | SECURITY / DATA-CONSISTENCY RISK | Trace helper, direct SDK calls, Functions, rules, indexes, Storage, backup, emulator and live project config. Confirm intended DB and backup before changing routing. |
 | A06 | HIGH | Firestore access overlap | Historical direct Firestore bypasses were reported in Analytics, Community, Admin and Test Review paths. | DUPLICATE ACCESS PATHS | Enumerate current direct SDK callers; route through one approved provider only after A05 is resolved and tests prove same target. |
