@@ -625,7 +625,7 @@ fun ExamVerificationBadge(
         Text(
             text = statusText,
             color = statusColor,
-            fontSize = 9.sp,
+            fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
