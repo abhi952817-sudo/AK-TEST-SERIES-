@@ -24,8 +24,13 @@ class UniversalAIContextSubjectRoutingTest {
     }
 
     @Test
-    fun allSubjectsDoesNotResolveToTheFirstConfiguredSubject() {
-        assertTrue(UniversalAIContext.getApplicableSections(neet, "All Subjects").isEmpty())
+    fun allSubjectsResolvesEverySectionOnlyForAnUnambiguousPaper() {
+        val sections = UniversalAIContext.getApplicableSections(neet, "All Subjects")
+        val configuredSections = neet.stages.single().papers.single().subjects.flatMap { it.sections }
+
+        assertTrue(sections.isNotEmpty())
+        assertTrue(sections == configuredSections)
+        assertTrue(sections.size > neet.stages.single().papers.single().subjects.first().sections.size)
     }
 
     @Test
@@ -35,21 +40,21 @@ class UniversalAIContextSubjectRoutingTest {
     }
 
     @Test
-    fun generationPromptRejectsAllSubjectsUntilPlannerIsIntegrated() {
-        val error = runCatching {
-            UniversalAIContext.buildDynamicGenerationPrompt(
-                examConfig = neet,
-                subject = "All Subjects",
-                testTitle = "Test",
-                compactMarkdownPayload = "",
-                currentChunkSize = 10,
-                startQ = 1,
-                endQ = 10,
-                totalQuestions = 10
-            )
-        }.exceptionOrNull()
+    fun generationPromptSupportsAllSubjectsForTheIntegratedBatchPlanner() {
+        val prompt = UniversalAIContext.buildDynamicGenerationPrompt(
+            examConfig = neet,
+            subject = "All Subjects",
+            testTitle = "Test",
+            compactMarkdownPayload = "",
+            currentChunkSize = 10,
+            startQ = 1,
+            endQ = 10,
+            totalQuestions = 10
+        )
 
-        assertTrue(error is IllegalArgumentException)
-        assertFalse(error?.message.isNullOrBlank())
+        assertTrue(prompt.contains("Subject: All Subjects"))
+        neet.stages.single().papers.single().subjects
+            .flatMap { it.sections }
+            .forEach { section -> assertTrue(prompt.contains(section.sectionId)) }
     }
 }
