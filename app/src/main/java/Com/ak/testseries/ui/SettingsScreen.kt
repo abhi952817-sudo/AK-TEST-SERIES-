@@ -493,6 +493,11 @@ fun SettingsScreen(
                                 Column {
                                     Text(examTitle, fontSize = 15.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
                                     Text(examPattern, fontSize = 11.sp, color = Color.Gray)
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    ExamVerificationBadge(
+                                        isVerified = UniversalExamRegistry.findExamByNameOrShortName(examId)?.verified == true,
+                                        isHindi = isHindi
+                                    )
                                 }
                             }
                         }
