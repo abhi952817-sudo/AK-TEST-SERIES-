@@ -767,7 +767,7 @@ See the repository's existing development and audit records:
 
 ## B. Branch inventory snapshot
 
-Comparison baseline: `main`. Ahead/behind and changed-file counts are Git comparison metadata from the 2026-11-29 inventory, not measures of quality, test success, or merge safety. Refresh branch heads before any code port.
+Comparison baseline: `main`, freshly compared on 2026-11-29 across all 39 non-main branches (40 branches including main). Ahead/behind and changed-file counts are Git comparison metadata, not measures of quality, test success, or merge safety. Refresh branch heads before any code port.
 
 | Branch | Ahead / behind | Changed files | Audit disposition |
 |---|---:|---:|---|
@@ -834,6 +834,15 @@ For each active row in section A, record only:
 - exact CI run URL, test counts, and result.
 
 When the defect is fixed in application code and the required tests pass on the exact fix SHA, **delete that defect row from section A**. Do not keep resolved issues mixed into the active queue. Keep the Git commit and CI run as the durable technical history. Update the branch inventory only when a fresh comparison is performed.
+
+
+
+### Current comparison findings (2026-11-29)
+
+- All 39 non-main branches were compared against the current `main` ref. Most are divergent; branch age/size alone is not a quality signal. Two branches (`copilot/firestore-default-clean`, `feature/secure-user-owned-ai-connectors`) have zero commits/files ahead of their merge base and are behind current main; do not treat them as newer implementations.
+- Community UI code-level sample: `feature/community-completion-2026-11-13` adds data-contract fields absent from the sampled `main` version, including highlighted text spans, canonical `examId`, moderation state, image path, MCQ options, and creator role. This is evidence of a richer feature contract, **not yet proof that its UI flow, backend validation, rules, and tests are complete or safe to port**.
+- The sampled `feature/community-server-authoritative-share-2026-11-20` and `feature/question-level-scoring-strategy-2026-11-23` share the same sampled `CommunityUI.kt` blob SHA, while the community-completion branch has a different, richer sampled UI model. This overlap must be reconciled at symbol/flow level before choosing one UI implementation.
+- No duplicate code has been deleted and no branch has been merged as a result of this comparison. Next review must inspect full UI composables, ViewModel calls, backend callable contracts, Firestore/Storage rules, and tests together. Keep unique requested features; remove only proven unused duplicates after caller tracing.
 
 ## E. Audit completion gate
 
