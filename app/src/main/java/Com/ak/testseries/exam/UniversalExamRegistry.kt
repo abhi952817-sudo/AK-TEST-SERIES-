@@ -226,7 +226,7 @@ object UniversalExamRegistry {
                 category = "University Entrance",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 50, mediumPercent = 40, hardPercent = 10),
                 supportedQuestionTypes = listOf(
                     QuestionType.DIRECT_MCQ,
@@ -268,7 +268,7 @@ object UniversalExamRegistry {
                 category = "Civil Services",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 20, mediumPercent = 50, hardPercent = 30),
                 supportedQuestionTypes = listOf(
                     QuestionType.MULTI_STATEMENT,
@@ -315,7 +315,7 @@ object UniversalExamRegistry {
                 category = "SSC",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 35, mediumPercent = 50, hardPercent = 15),
                 supportedQuestionTypes = listOf(
                     QuestionType.DIRECT_MCQ,
@@ -360,7 +360,7 @@ object UniversalExamRegistry {
                 category = "SSC",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 45, mediumPercent = 45, hardPercent = 10),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ, QuestionType.GRAPH),
                 aiSystemInstruction = "You are an examiner for SSC CHSL (10+2 Level). Formulate balanced questions in quantitative aptitude (basic arithmetic and geometry), logical reasoning, English grammar & vocabulary, and general awareness.",
@@ -398,7 +398,7 @@ object UniversalExamRegistry {
                 category = "SSC",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 60, mediumPercent = 35, hardPercent = 5),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ),
                 aiSystemInstruction = "You are an examiner for SSC MTS (Matriculation Level). Test foundational numerical abilities, basic reasoning, core general knowledge (history, geography, science), and elementary English grammar.",
@@ -437,7 +437,7 @@ object UniversalExamRegistry {
                 category = "SSC",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 60, mediumPercent = 35, hardPercent = 5),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ),
                 aiSystemInstruction = "You are an examiner for SSC GD Constable. Craft practical, high-clarity questions testing basic intelligence, elementary math, general knowledge, and language comprehension for constable recruits.",
@@ -476,7 +476,7 @@ object UniversalExamRegistry {
                 category = "SSC",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 35, mediumPercent = 50, hardPercent = 15),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ),
                 aiSystemInstruction = "You are an examiner for SSC CPO. Generate comprehensive questions testing analytical reasoning, General Knowledge/Science, quantitative arithmetic & algebra, and English language comprehension.",
@@ -514,7 +514,7 @@ object UniversalExamRegistry {
                 category = "Railways",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 40, mediumPercent = 45, hardPercent = 15),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ, QuestionType.TABLE_BASED),
                 aiSystemInstruction = "You are an examiner for RRB NTPC CBT-1 & CBT-2. Prioritize General Awareness (Indian Railways history, science, geography, constitution), Mathematics (percentages, ratio, time & work), and General Intelligence.",
@@ -551,7 +551,7 @@ object UniversalExamRegistry {
                 category = "Railways",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 50, mediumPercent = 40, hardPercent = 10),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ),
                 aiSystemInstruction = "You are an examiner for Railway RRB Group D (Level 1). Prioritize General Science (Class 10 CBSE physics, chemistry, biology), Basic Mathematics, General Intelligence, and Current Affairs.",
@@ -589,7 +589,7 @@ object UniversalExamRegistry {
                 category = "Railways",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 35, mediumPercent = 50, hardPercent = 15),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ, QuestionType.NUMERICAL_VALUE, QuestionType.DIAGRAM_LABELING),
                 aiSystemInstruction = "You are an examiner for RRB ALP CBT-1. Focus on Basic Science & Engineering (Units, Measurements, Work Energy & Power, Heat, Electricity, Levers), Technical Mathematics, and General Intelligence.",
@@ -627,7 +627,7 @@ object UniversalExamRegistry {
                 category = "Railways",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 40, mediumPercent = 45, hardPercent = 15),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ, QuestionType.NUMERICAL_VALUE),
                 aiSystemInstruction = "You are an examiner for RRB Technician. Emphasize Basic Science & Engineering applications, technical trade fundamentals, Mathematics, and General Awareness.",
@@ -665,7 +665,7 @@ object UniversalExamRegistry {
                 category = "Railways",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 30, mediumPercent = 50, hardPercent = 20),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ, QuestionType.NUMERICAL_VALUE, QuestionType.DIAGRAM_LABELING),
                 aiSystemInstruction = "You are an examiner for RRB Junior Engineer (CBT 1). Test Mathematics (algebra, calculus, trigonometry), General Science, General Intelligence, and General Awareness for diploma/degree engineering candidates.",
@@ -703,7 +703,7 @@ object UniversalExamRegistry {
                 category = "Teaching",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 50, mediumPercent = 40, hardPercent = 10),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ, QuestionType.CASE_BASED, QuestionType.STATEMENT_I_II),
                 aiSystemInstruction = "You are an examiner for CTET Paper 1 & 2. Formulate pedagogy-centric questions on Child Development and Pedagogy (CDP), inclusive education, learning theories of Piaget, Vygotsky, and Kohlberg, language learning pedagogy, and pedagogical content knowledge.",
@@ -742,7 +742,7 @@ object UniversalExamRegistry {
                 category = "Teaching",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 25, mediumPercent = 50, hardPercent = 25),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ, QuestionType.ASSERTION_REASON, QuestionType.MATCH_LIST_I_II, QuestionType.STATEMENT_I_II),
                 aiSystemInstruction = "You are an examiner for UGC NET Paper 1. Focus on Teaching Aptitude, Research Aptitude & Methodology, Communication, Mathematical Reasoning & Aptitude, Logical Reasoning, Data Interpretation, Information & Communication Technology (ICT), and Higher Education System in India.",
@@ -777,7 +777,7 @@ object UniversalExamRegistry {
                 category = "Management",
                 language = "English",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 15, mediumPercent = 50, hardPercent = 35),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ, QuestionType.NUMERICAL_VALUE, QuestionType.TITA, QuestionType.PASSAGE_BASED, QuestionType.CASE_BASED),
                 aiSystemInstruction = "You are the Chief Academic Examiner for CAT (IIMs). Design high-difficulty Data Interpretation & Logical Reasoning (DILR) caselets, complex Reading Comprehension with deep philosophical/analytical inferences (VARC), and rigorous Quantitative Aptitude (Algebra, Modern Math, Number Theory, Geometry).",
@@ -815,7 +815,7 @@ object UniversalExamRegistry {
                 category = "Banking",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 5,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 20, mediumPercent = 50, hardPercent = 30),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ, QuestionType.CASE_BASED, QuestionType.PASSAGE_BASED),
                 aiSystemInstruction = "You are an examiner for IBPS PO Prelims. Formulate multi-attribute seating arrangement puzzles, Data Interpretation sets (pie charts, tables, missing DI), quadratic equations, approximation, and advanced English cloze tests.",
@@ -853,7 +853,7 @@ object UniversalExamRegistry {
                 category = "Banking",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 5,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 45, mediumPercent = 45, hardPercent = 10),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ),
                 aiSystemInstruction = "You are an examiner for IBPS Clerk Prelims. Emphasize fast mental calculations, simplification, arithmetic word problems, standard blood relations, direction sense, syllogisms, and vocabulary.",
@@ -890,7 +890,7 @@ object UniversalExamRegistry {
                 category = "Banking",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 5,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 40, mediumPercent = 50, hardPercent = 10),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ),
                 aiSystemInstruction = "You are an examiner for SBI Clerk (Junior Associates). Focus on high-speed Quantitative Aptitude (simplification, number series, quadratic equations), Reasoning puzzles, and English comprehension.",
@@ -927,7 +927,7 @@ object UniversalExamRegistry {
                 category = "Banking",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 5,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 15, mediumPercent = 50, hardPercent = 35),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ, QuestionType.CASE_BASED, QuestionType.PASSAGE_BASED),
                 aiSystemInstruction = "You are an examiner for SBI PO. Frame intricate reasoning puzzles, novel-pattern critical reasoning, advanced data sufficiency, high-level DI sets, and rigorous English vocabulary in context.",
@@ -964,7 +964,7 @@ object UniversalExamRegistry {
                 category = "Defence",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 30, mediumPercent = 50, hardPercent = 20),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ, QuestionType.ASSERTION_REASON, QuestionType.GRAPH),
                 aiSystemInstruction = "You are an examiner for UPSC NDA & NA. Formulate Mathematics questions (Class 11-12 Trigonometry, Matrices, Calculus, Vectors, Probability) and General Ability Test (GAT) questions in English, Physics, Chemistry, History, Geography, and Current Events.",
@@ -1009,7 +1009,7 @@ object UniversalExamRegistry {
                 category = "Defence",
                 language = "Bilingual (English & Hindi)",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 30, mediumPercent = 50, hardPercent = 20),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ, QuestionType.ASSERTION_REASON, QuestionType.STATEMENT_I_II),
                 aiSystemInstruction = "You are an examiner for UPSC Combined Defence Services (CDS). Formulate questions for English, General Knowledge, and Elementary Mathematics according to UPSC CDS standards.",
@@ -1061,7 +1061,7 @@ object UniversalExamRegistry {
                 category = "Engineering",
                 language = "English",
                 defaultOptionCount = 4,
-                verified = true,
+                verified = false,
                 difficultyRatio = DifficultyRatio(easyPercent = 20, mediumPercent = 45, hardPercent = 35),
                 supportedQuestionTypes = listOf(QuestionType.DIRECT_MCQ, QuestionType.MCQ_MULTIPLE, QuestionType.NUMERICAL_VALUE, QuestionType.GRAPH),
                 aiSystemInstruction = "You are the Chief Examiner for GATE. Frame rigorous engineering and general aptitude problems. Include Multiple Choice (MCQ), Multiple Select (MSQ), and Numerical Answer Type (NAT) problems requiring numerical precision.",
@@ -1484,15 +1484,19 @@ object UniversalExamRegistry {
         val qText = if (totalCompQs < totalPaperQs) "$totalCompQs/$totalPaperQs Qs" else "$totalCompQs Qs"
         val marksText = if (totalMarks == totalMarks.toLong().toDouble()) "${totalMarks.toLong()} Marks" else "$totalMarks Marks"
         val durationText = "${duration} Mins"
-        val markingText = firstSec?.let { section ->
-            val pos = section.positiveMarks
-            val neg = section.negativeMarks
-            val posText = if (pos == pos.toLong().toDouble()) pos.toLong().toString() else String.format(java.util.Locale.US, "%.2f", pos).trimEnd('0').trimEnd('.')
-            val negText = if (neg == neg.toLong().toDouble()) neg.toLong().toString() else String.format(java.util.Locale.US, "%.2f", neg).trimEnd('0').trimEnd('.')
-            if (neg == 0.0) "(+$posText, 0 -ve)" else "(+$posText, -$negText)"
-        } ?: "Marking policy pending verification"
+        val markingText = if (!config.verified) {
+            "Marking policy pending verification"
+        } else {
+            firstSec?.let { section ->
+                val pos = section.positiveMarks
+                val neg = section.negativeMarks
+                val posText = if (pos == pos.toLong().toDouble()) pos.toLong().toString() else String.format(java.util.Locale.US, "%.2f", pos).trimEnd('0').trimEnd('.')
+                val negText = if (neg == neg.toLong().toDouble()) neg.toLong().toString() else String.format(java.util.Locale.US, "%.2f", neg).trimEnd('0').trimEnd('.')
+                if (neg == 0.0) "(+$posText, 0 -ve)" else "(+$posText, -$negText)"
+            } ?: "Marking policy pending verification"
+        }
 
-        return "$qText • $marksText • $durationText • $markingText"
+        return "$qText • $marksText • $durationText $markingText"
     }
 
     fun getExamDisplaySubtitleByName(examName: String): String {
