@@ -538,6 +538,11 @@ fun ProfileOnboardingScreen(
                                                 fontWeight = FontWeight.Medium,
                                                 color = exam.color
                                             )
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            ExamVerificationBadge(
+                                                isVerified = UniversalExamRegistry.findExamByNameOrShortName(exam.examId)?.verified == true,
+                                                isHindi = true
+                                            )
                                         }
 
                                         Icon(
@@ -592,5 +597,38 @@ fun ProfileOnboardingScreen(
                 }
             }
         }
+    }
+}
+
+/**
+ * Clearly distinguishes source-verified exam patterns from unverified draft configurations.
+ * Keep this shared by onboarding and settings so verification language stays consistent.
+ */
+@Composable
+fun ExamVerificationBadge(
+    isVerified: Boolean,
+    isHindi: Boolean
+) {
+    val statusColor = if (isVerified) Color(0xFF15803D) else Color(0xFFB45309)
+    val statusText = when {
+        isVerified && isHindi -> "2026 स्रोत-सत्यापित"
+        isVerified -> "2026 source-verified"
+        isHindi -> "सत्यापन लंबित • आँकड़े ड्राफ्ट हैं"
+        else -> "Verification pending • draft values"
+    }
+
+    Surface(
+        color = statusColor.copy(alpha = 0.12f),
+        shape = RoundedCornerShape(6.dp),
+        border = BorderStroke(1.dp, statusColor.copy(alpha = 0.35f))
+    ) {
+        Text(
+            text = statusText,
+            color = statusColor,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 2,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+        )
     }
 }
