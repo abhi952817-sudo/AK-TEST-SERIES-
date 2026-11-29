@@ -729,3 +729,99 @@ See the repository's existing development and audit records:
 ## Current release position
 
 **Not yet declared launch-ready.** The project should be considered in development until the critical Student and Admin flows, security boundaries, data migrations, exam configuration, and regression checks are verified on the intended release commit.
+
+
+---
+
+# 28. Live branch audit register (2026-11-29)
+
+> **Status: INITIAL INVENTORY COMPLETE; FILE-LEVEL ROOT-CAUSE AUDIT IN PROGRESS.** This register is maintained on `main`. It records a fresh Git comparison of every non-main branch visible in the repository against the current `main` ref at the time of this update. Ahead/behind counts and changed-file counts are Git comparison metadata, not proof of correctness, test success, or merge safety. Branches marked divergent must not be merged wholesale.
+
+## 28.1 Audit rules and source-of-truth decisions
+
+- `main` is the integration baseline, but a branch can contain a better implementation for a specific feature. A decision must be made per file/function/contract after source, call-site, schema, security, and test review.
+- The Universal Exam Registry plus its versioned policy resolver is the intended canonical source for exam identity, year/cycle, stages, papers, sections, question types, duration, marking, and verification. This is an architectural target; each consumer must still be checked for hardcoded fallbacks.
+- `UniversalHierarchyCatalog` / syllabus catalogs may own topic hierarchy and syllabus content, but must not independently redefine scoring or exam pattern.
+- Android and backend may have separate language implementations, but must implement the same versioned contract and pass shared golden-vector parity tests. A second NEET-only scoring engine is not acceptable.
+- Branch comparison is only the first pass. No code is to be removed merely because it appears in a changed-file list. Trace call sites and tests first.
+- No branch-wide merge, force push, branch deletion, Firebase deployment, production database mutation, destructive migration, or historical score rewrite is authorized by this audit.
+- Record each issue as CONFIRMED DEFECT, DUPLICATE/OVERLAP, STALE POLICY, SECURITY RISK, CI/WORKFLOW ISSUE, or OPEN QUESTION. Link exact file/line and exact tested SHA before closing.
+
+## 28.2 All non-main branches: comparison snapshot
+
+Comparison baseline: `main`. "Ahead" means commits unique to that branch since the merge base; "behind" means commits main has that branch does not. "Files" is the changed-file count returned by the comparison endpoint. These numbers are not the number of bugs.
+
+| Branch | Relation to main (ahead / behind) | Changed files | Initial area / decision |
+|---|---:|---:|---|
+| `audit/all-exam-scoring-ranking-2026-11-13` | 42 / 130 | 10 | Scoring contract + golden vectors; REVIEW/POTENTIAL PORT |
+| `audit/default-firestore-consolidation-2026-11-15` | 13 / 118 | 2 | Firestore audit docs; EVIDENCE ONLY |
+| `audit/phase1-repository-consolidation-2026-11-20` | 2 / 72 | 1 | Branch consolidation audit doc; EVIDENCE ONLY |
+| `copilot/firestore-default-clean` | 0 / 117 | 0 | No unique diff from merge base; STALE |
+| `copilot/standardize-firestore-default` | 3 / 117 | 3 | Firestore helper/config/backend; SECURITY + DATABASE REVIEW |
+| `feature/community-completion-2026-11-13` | 184 / 119 | 22 | Community UI/backend/rules; DIVERGED, SELECTIVE REVIEW |
+| `feature/community-development-plan-2026-11-13` | 33 / 122 | 9 | Community UI/rules and registry touch; SELECTIVE REVIEW |
+| `feature/community-mvp-completion-2026-11-13` | 64 / 119 | 14 | Community MVP/backend/rules; SELECTIVE REVIEW |
+| `feature/community-server-authoritative-share-2026-11-20` | 95 / 72 | 23 | Community share + scoring/ViewModel overlap; HIGH-PRIORITY REVIEW |
+| `feature/question-level-scoring-strategy-2026-11-23` | 229 / 72 | 58 | Universal scoring, registry, community, ViewModel; HIGH-PRIORITY REVIEW |
+| `feature/ranking-engine-v2-2026-11-06` | 110 / 225 | 14 | Ranking/backend/ViewModel/rules; VERY STALE BASE, SELECTIVE REVIEW |
+| `feature/ranking-universal-integration-v1` | 477 / 225 | 44 | Large integration branch incl. DB, scoring, AI, ranking; BLOCK WHOLE-BRANCH MERGE |
+| `feature/secure-user-owned-ai-connectors` | 0 / 117 | 0 | No unique diff from merge base; STALE |
+| `feature/single-admin-security-2026-11-20` | 109 / 72 | 29 | Admin auth + community + scoring overlap; SECURITY REVIEW |
+| `feature/student-universal-ai-connectors-v1` | 60 / 117 | 13 | Student provider client/key store/settings; SECURITY REVIEW |
+| `feature/universal-exam-policy-engine-2026-11-20` | 148 / 72 | 42 | Registry/resolver/scoring + community; HIGH-PRIORITY REVIEW |
+| `feature/universal-exam-scoring-v1-2026-11-06` | 148 / 225 | 22 | Scoring, ranking, Room 20→21; VERY STALE BASE, MIGRATION REVIEW |
+| `feature/universal-gemini-ai-10-phase-2026-11-08` | 392 / 225 | 69 | AI, registry, scoring, Room, PDF; VERY STALE, SECURITY REVIEW |
+| `feature/universal-pdf-prompt-contract-v1` | 143 / 218 | 46 | PDF, syllabus, AI, Room, data contracts; STALE BASE, SELECTIVE REVIEW |
+| `fix/community-answer-key-fail-closed-2026-11-19` | 1 / 96 | 1 | ViewModel answer-key behavior; REVIEW |
+| `fix/community-ci-recovery-2026-11-13` | 75 / 119 | 17 | Community + CI/rules; SELECTIVE REVIEW |
+| `fix/fail-closed-configured-scoring-2026-11-19` | 4 / 72 | 2 | Shared scoring engine/tests; REVIEW |
+| `fix/firestore-default-database-2026-11-17` | 4 / 117 | 4 | Firestore helper/config/backend/firebase.json; DATABASE REVIEW |
+| `fix/neet-ug-bilingual-syllabus-2026-11-28` | 5 / 24 | 3 | NEET 2026 syllabus + tests/docs; HIGH-PRIORITY SOURCE REVIEW |
+| `fix/phase1-real-questions-only` | 196 / 225 | 53 | PDF/generation/registry/ViewModel/security; VERY STALE, SELECTIVE REVIEW |
+| `fix/ranking-unavailable-state-2026-11-19` | 5 / 88 | 3 | Ranking unavailable/fail-closed backend; REVIEW |
+| `fix/remaining-firebase-analytics-2026-11-15` | 201 / 119 | 34 | Firebase runtime, backup, community and analytics; SELECTIVE REVIEW |
+| `fix/remove-client-ai-secret-metadata-2026-11-19` | 2 / 115 | 2 | AI provider metadata/security; REVIEW |
+| `fix/retain-single-firestore-db-9fa` | 6 / 118 | 4 | Firestore helper/config/backend; DATABASE REVIEW |
+| `fix/strict-numerical-equivalence-2026-11-19` | 3 / 115 | 3 | Backend numerical scoring + CI; REVIEW |
+| `fix/unify-firestore-database` | 19 / 117 | 13 | Firestore identity across app/backend/config; DATABASE REVIEW |
+| `fix/use-default-firestore-everywhere` | 32 / 118 | 17 | Firestore, backup, storage rules and runtime tests; DATABASE REVIEW |
+| `integration/ak-test-series-complete-2026-11-20` | 7 / 72 | 8 | Scoring/community integration; REVIEW |
+| `integration/community-firestore-default-2026-11-15` | 207 / 119 | 36 | Firebase + community integration; BLOCK WHOLE-BRANCH MERGE |
+| `integration/root-to-fruit-master-2026-11-13` | 18 / 119 | 5 | Backend scoring + master plans; EVIDENCE/SCORING REVIEW |
+| `integration/verified-branch-consolidation-2026-11-19` | 11 / 116 | 3 | Consolidation/database decision docs; EVIDENCE ONLY |
+| `research/official-exam-syllabus-audit-2026-11-20` | 12 / 72 | 12 | Scoring + authority/source research; HIGH-PRIORITY REVIEW |
+| `restore-files/removed-env-gitignore-2026-10-19` | 2 / 260 | 1 | Historical ignore-file plan only; STALE |
+| `usi` | 4 / 260 | 3 | CBT requirements plan and environment example; STALE/REQUIREMENTS ONLY |
+
+## 28.3 Initial root-cause clusters requiring file-level proof
+
+1. **Exam identity and scoring duplication:** Registry/configuration models, scoring engines, policy resolvers, Android ViewModel, backend evaluators, and tests overlap across scoring branches. Trace all callers and choose one versioned contract before removing any model or function.
+2. **NEET/JEE stale policy:** Old optional Section B caps, fixed question totals, generic +4/-1 fallbacks, and blank-exam-to-NEET fallbacks must be located across app, backend, PDF generation, ranking, and UI. Preserve legitimate year-specific policy versions.
+3. **Verification inconsistency:** Registry `verified`, source metadata, structural validity, audit result, and subtitle display must share one effective verified-and-valid decision. Raw flags must not bypass validation.
+4. **Firestore database identity:** Several branches independently change `FirestoreHelper.kt`, Firebase config resources, `backend_functions/index.js`, and `firebase.json`. No branch wins until Android, Functions, rules, indexes, backup, emulator tests, and the actual intended database are reconciled.
+5. **Community overlap:** Multiple branches modify the same Community screens, `NEETViewModel.kt`, `backend_functions/index.js`, `firestore.rules`, indexes, and storage rules. Select the strongest server-authoritative implementation per flow; do not merge all variants.
+6. **AI key/provider overlap:** Student connector, Gemini, PDF, and provider branches touch key stores, provider routing, build config, backup exclusions, quotas, and ViewModel. Require one Student key store, server-only Admin secret, and one provider transport.
+7. **Room migration risk:** Scoring, Gemini, PDF, and integration branches carry Room schema/migration changes. Never port a migration without exact schema JSON, migration path tests from supported versions, and data-preservation proof.
+8. **CI duplication/noise:** Several branches define their own Android/community/scoring workflows. Compare triggers, path filters, concurrency, test tasks, Gradle cache, and job matrices. Historical failed runs must be grouped by workflow/job/root error, not counted as distinct source defects.
+
+## 28.4 Audit execution ledger
+
+| Work package | Scope | Current status | Closure evidence required |
+|---|---|---|---|
+| A | Inventory all visible branch heads vs main | INITIAL PASS: 39 non-main branches compared | Refresh branch SHAs before any port |
+| B | Per-file/function call-site overlap map | IN PROGRESS | Exact file paths, symbols, callers, duplicate classification |
+| C | Exam registry + scoring policy + tests | IN PROGRESS / BLOCKING | One versioned contract; Kotlin/Node golden parity; full Android/backend tests |
+| D | Firestore identity and security | OPEN / HIGH RISK | One documented DB ID across all clients/backend/rules/backup; emulator tests |
+| E | Community flows | OPEN | One server-authoritative flow; rules/index/storage tests |
+| F | AI provider/key/PDF pipeline | OPEN | Single secure provider path; no client secrets; real extraction and fail-closed tests |
+| G | Room/database migrations | OPEN / DATA SAFETY | Schema-by-schema upgrade tests and backup/restore proof |
+| H | CI/workflow failures | OPEN | Grouped root-cause ledger and green exact-SHA workflows |
+| I | Final integration/release | BLOCKED | No open critical defects; approved selective ports; full regression and device QA |
+
+## 28.5 Audit change log
+
+| Date | Branch | Before SHA | After SHA | Files changed | Verification | Status |
+|---|---|---|---|---|---|---|
+| 2026-11-29 | main | README blob `a9b77906d2871395325ffb907ef33dc8d5caec27` | To be recorded from update response | `README.md` only | Git branch comparison for 39 non-main heads; no test run in this documentation update | AUDIT INVENTORY ONLY |
+
+This register is not a final branch approval. Update it with exact branch HEADs, file-level findings, selected implementation, root cause, fixes, and exact-SHA test evidence as each work package is completed.
