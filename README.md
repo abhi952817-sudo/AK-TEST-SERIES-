@@ -771,45 +771,45 @@ Comparison baseline: `main`, freshly compared on 2026-11-29 across all 39 non-ma
 
 | Branch | Ahead / behind | Changed files | Audit disposition |
 |---|---:|---:|---|
-| `audit/all-exam-scoring-ranking-2026-11-13` | 42 / 130 | 10 | Scoring contract/golden vectors: review selectively |
-| `audit/default-firestore-consolidation-2026-11-15` | 13 / 118 | 2 | Audit evidence only |
-| `audit/phase1-repository-consolidation-2026-11-20` | 2 / 72 | 1 | Audit evidence only |
-| `copilot/firestore-default-clean` | 0 / 117 | 0 | No unique diff from merge base; stale |
-| `copilot/standardize-firestore-default` | 3 / 117 | 3 | Database/security review |
-| `feature/community-completion-2026-11-13` | 184 / 119 | 22 | Diverged; selective review only |
-| `feature/community-development-plan-2026-11-13` | 33 / 122 | 9 | Community/rules review |
-| `feature/community-mvp-completion-2026-11-13` | 64 / 119 | 14 | Community/backend/rules review |
-| `feature/community-server-authoritative-share-2026-11-20` | 95 / 72 | 23 | Community + scoring/ViewModel overlap |
-| `feature/question-level-scoring-strategy-2026-11-23` | 229 / 72 | 58 | Universal scoring/registry/community; high-priority |
-| `feature/ranking-engine-v2-2026-11-06` | 110 / 225 | 14 | Very stale base; selective review |
-| `feature/ranking-universal-integration-v1` | 477 / 225 | 44 | Do not merge wholesale |
-| `feature/secure-user-owned-ai-connectors` | 0 / 117 | 0 | No unique diff from merge base; stale |
-| `feature/single-admin-security-2026-11-20` | 109 / 72 | 29 | Admin security + community/scoring overlap |
-| `feature/student-universal-ai-connectors-v1` | 60 / 117 | 13 | Student key/provider security review |
-| `feature/universal-exam-policy-engine-2026-11-20` | 148 / 72 | 42 | Registry/resolver/scoring; high-priority |
-| `feature/universal-exam-scoring-v1-2026-11-06` | 148 / 225 | 22 | Very stale; scoring + Room migration review |
-| `feature/universal-gemini-ai-10-phase-2026-11-08` | 392 / 225 | 69 | Very stale; AI/security/Room review |
-| `feature/universal-pdf-prompt-contract-v1` | 143 / 218 | 46 | Stale base; PDF/AI/Room review |
-| `fix/community-answer-key-fail-closed-2026-11-19` | 1 / 96 | 1 | ViewModel behavior review |
-| `fix/community-ci-recovery-2026-11-13` | 75 / 119 | 17 | Community + CI/rules review |
-| `fix/fail-closed-configured-scoring-2026-11-19` | 4 / 72 | 2 | Shared scoring engine review |
-| `fix/firestore-default-database-2026-11-17` | 4 / 117 | 4 | Database routing review |
-| `fix/neet-ug-bilingual-syllabus-2026-11-28` | 5 / 24 | 3 | NEET syllabus source review |
-| `fix/phase1-real-questions-only` | 196 / 225 | 53 | Very stale; selective review |
-| `fix/ranking-unavailable-state-2026-11-19` | 5 / 88 | 3 | Ranking fail-closed review |
-| `fix/remaining-firebase-analytics-2026-11-15` | 201 / 119 | 34 | Firebase/community/analytics review |
-| `fix/remove-client-ai-secret-metadata-2026-11-19` | 2 / 115 | 2 | AI security review |
-| `fix/retain-single-firestore-db-9fa` | 6 / 118 | 4 | Database routing review |
-| `fix/strict-numerical-equivalence-2026-11-19` | 3 / 115 | 3 | Backend scoring/CI review |
-| `fix/unify-firestore-database` | 19 / 117 | 13 | Database identity review |
-| `fix/use-default-firestore-everywhere` | 32 / 118 | 17 | Database/rules/backup review |
-| `integration/ak-test-series-complete-2026-11-20` | 7 / 72 | 8 | Scoring/community integration review |
-| `integration/community-firestore-default-2026-11-15` | 207 / 119 | 36 | Do not merge wholesale |
-| `integration/root-to-fruit-master-2026-11-13` | 18 / 119 | 5 | Scoring evidence review |
-| `integration/verified-branch-consolidation-2026-11-19` | 11 / 116 | 3 | Consolidation evidence only |
-| `research/official-exam-syllabus-audit-2026-11-20` | 12 / 72 | 12 | Official source review |
-| `restore-files/removed-env-gitignore-2026-10-19` | 2 / 260 | 1 | Historical/stale |
-| `usi` | 4 / 260 | 3 | Requirements-only/stale |
+| `audit/all-exam-scoring-ranking-2026-11-13` | 42 / 133 | 10 | Scoring contract/golden vectors: review selectively |
+| `audit/default-firestore-consolidation-2026-11-15` | 13 / 121 | 2 | Audit evidence only |
+| `audit/phase1-repository-consolidation-2026-11-20` | 2 / 75 | 1 | Audit evidence only |
+| `copilot/firestore-default-clean` | 0 / 120 | 0 | No unique diff from merge base; stale |
+| `copilot/standardize-firestore-default` | 3 / 120 | 3 | Database/security review |
+| `feature/community-completion-2026-11-13` | 184 / 122 | 22 | Diverged; selective review only |
+| `feature/community-development-plan-2026-11-13` | 33 / 125 | 9 | Community/rules review |
+| `feature/community-mvp-completion-2026-11-13` | 64 / 122 | 14 | Community/backend/rules review |
+| `feature/community-server-authoritative-share-2026-11-20` | 95 / 75 | 23 | Community + scoring/ViewModel overlap |
+| `feature/question-level-scoring-strategy-2026-11-23` | 229 / 75 | 58 | Universal scoring/registry/community; high-priority |
+| `feature/ranking-engine-v2-2026-11-06` | 110 / 228 | 14 | Very stale base; selective review |
+| `feature/ranking-universal-integration-v1` | 477 / 228 | 44 | Do not merge wholesale |
+| `feature/secure-user-owned-ai-connectors` | 0 / 120 | 0 | No unique diff from merge base; stale |
+| `feature/single-admin-security-2026-11-20` | 109 / 75 | 29 | Admin security + community/scoring overlap |
+| `feature/student-universal-ai-connectors-v1` | 60 / 120 | 13 | Student key/provider security review |
+| `feature/universal-exam-policy-engine-2026-11-20` | 148 / 75 | 42 | Registry/resolver/scoring; high-priority |
+| `feature/universal-exam-scoring-v1-2026-11-06` | 148 / 228 | 22 | Very stale; scoring + Room migration review |
+| `feature/universal-gemini-ai-10-phase-2026-11-08` | 392 / 228 | 69 | Very stale; AI/security/Room review |
+| `feature/universal-pdf-prompt-contract-v1` | 143 / 221 | 46 | Stale base; PDF/AI/Room review |
+| `fix/community-answer-key-fail-closed-2026-11-19` | 1 / 99 | 1 | ViewModel behavior review |
+| `fix/community-ci-recovery-2026-11-13` | 75 / 122 | 17 | Community + CI/rules review |
+| `fix/fail-closed-configured-scoring-2026-11-19` | 4 / 75 | 2 | Shared scoring engine review |
+| `fix/firestore-default-database-2026-11-17` | 4 / 120 | 4 | Database routing review |
+| `fix/neet-ug-bilingual-syllabus-2026-11-28` | 5 / 27 | 3 | NEET syllabus source review |
+| `fix/phase1-real-questions-only` | 196 / 228 | 53 | Very stale; selective review |
+| `fix/ranking-unavailable-state-2026-11-19` | 5 / 91 | 3 | Ranking fail-closed review |
+| `fix/remaining-firebase-analytics-2026-11-15` | 201 / 122 | 34 | Firebase/community/analytics review |
+| `fix/remove-client-ai-secret-metadata-2026-11-19` | 2 / 118 | 2 | AI security review |
+| `fix/retain-single-firestore-db-9fa` | 6 / 121 | 4 | Database routing review |
+| `fix/strict-numerical-equivalence-2026-11-19` | 3 / 118 | 3 | Backend scoring/CI review |
+| `fix/unify-firestore-database` | 19 / 120 | 13 | Database identity review |
+| `fix/use-default-firestore-everywhere` | 32 / 121 | 17 | Database/rules/backup review |
+| `integration/ak-test-series-complete-2026-11-20` | 7 / 75 | 8 | Scoring/community integration review |
+| `integration/community-firestore-default-2026-11-15` | 207 / 122 | 36 | Do not merge wholesale |
+| `integration/root-to-fruit-master-2026-11-13` | 18 / 122 | 5 | Scoring evidence review |
+| `integration/verified-branch-consolidation-2026-11-19` | 11 / 119 | 3 | Consolidation evidence only |
+| `research/official-exam-syllabus-audit-2026-11-20` | 12 / 75 | 12 | Official source review |
+| `restore-files/removed-env-gitignore-2026-10-19` | 2 / 263 | 1 | Historical/stale |
+| `usi` | 4 / 263 | 3 | Requirements-only/stale |
 
 ## C. Source-of-truth decisions
 
