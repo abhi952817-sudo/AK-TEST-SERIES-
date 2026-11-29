@@ -142,7 +142,7 @@ class ExamPatternVerificationTest {
 
             assertEquals("Banking exam $examId must have defaultOptionCount = 5", 5, exam.defaultOptionCount)
             assertEquals("Banking", exam.category)
-            // Pattern structure is audited here; source verification is audited separately above.
+            // Keep structural pattern checks independent from year-specific source verification, which is enforced by verifyAllRegisteredExamsPatternIntegrity.
 
             val paper = exam.stages.first().papers.first()
             assertEquals(60, paper.durationMinutes)
