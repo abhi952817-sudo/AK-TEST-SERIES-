@@ -3,6 +3,8 @@
  * Strictly mirrors UniversalExamRegistry.kt and ExamScoringEngine.kt.
  */
 
+const crypto = require("node:crypto");
+
 const VALID_ANSWER_OPTIONS = new Set(["A", "B", "C", "D", "E", "1", "2", "3", "4", "5"]);
 
 function isAnswerKeyVerified(key) {
@@ -699,6 +701,32 @@ function getExamEligibility(userData, canonicalExam) {
   };
 }
 
+
+function createAnswerKeyFingerprint(questions) {
+  if (!Array.isArray(questions) || questions.length === 0) {
+    const err = new Error("A non-empty validated question list is required for answer-key fingerprinting.");
+    err.code = "failed-precondition";
+    throw err;
+  }
+  const canonical = questions.map(question => {
+    const id = question && typeof question.id === "string" ? question.id.trim() : "";
+    if (!id) {
+      const err = new Error("Answer-key fingerprinting requires a question ID for every question.");
+      err.code = "failed-precondition";
+      throw err;
+    }
+    return {
+      id,
+      scoringStatus: String(question.scoringStatus || "NORMAL").trim().toUpperCase(),
+      correctAnswer: String(question.correctAnswer || "").trim().toUpperCase(),
+      acceptedAnswers: Array.isArray(question.acceptedAnswers)
+        ? question.acceptedAnswers.map(value => String(value).trim().toUpperCase()).sort()
+        : []
+    };
+  }).sort((a, b) => a.id.localeCompare(b.id));
+  return crypto.createHash("sha256").update(JSON.stringify(canonical)).digest("hex");
+}
+
 module.exports = {
   VALID_ANSWER_OPTIONS,
   isAnswerKeyVerified,
@@ -711,6 +739,7 @@ module.exports = {
   calculatePopulationPercentile,
   calculateScorePercentileFromCounts,
   validateAndMergeAnswerKeys,
+  createAnswerKeyFingerprint,
   isRankingEligibleTest,
   getExamEligibility,
   normalizeExamKey,
