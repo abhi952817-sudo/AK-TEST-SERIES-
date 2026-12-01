@@ -647,3 +647,17 @@ test("Validated answer-key fingerprint is deterministic and changes when trusted
   assert.notEqual(createAnswerKeyFingerprint(first), createAnswerKeyFingerprint(changed));
   assert.match(createAnswerKeyFingerprint(first), /^[a-f0-9]{64}$/);
 });
+
+test("Official ranking tests reject empty or malformed NORMAL private answer keys", () => {
+  const testData = { isOfficial: true, isPublic: true };
+  const rawQuestions = [{ id: "q1", correctAnswer: "A" }];
+
+  for (const correctAnswer of ["", "   ", "NOT_AN_OPTION"]) {
+    assert.throws(
+      () => validateAndMergeAnswerKeys(testData, rawQuestions, {
+        questions: [{ id: "q1", correctAnswer }]
+      }),
+      error => error.code === "failed-precondition"
+    );
+  }
+});
