@@ -11,6 +11,7 @@ const {
   evaluateTestAttempt,
   calculatePopulationPercentile,
   validateAndMergeAnswerKeys,
+  isRankingEligibleTest,
   getExamEligibility,
   normalizeExamKey,
 } = require("./examScoring");
@@ -220,7 +221,7 @@ exports.submitTestAttemptServerSide = functions.https.onCall(async (data, contex
     );
   }
 
-  const countsTowardRanking = testData.countsTowardRanking === true && (testData.isOfficial === true || testData.isPublic === true);
+  const countsTowardRanking = isRankingEligibleTest(testData);
   const rawExamIdentity = testData.examId || testData.targetExam;
   const canonicalExam = normalizeExamKey(rawExamIdentity);
   if (canonicalExam === "UNKNOWN") {
