@@ -341,4 +341,13 @@ class ExamScoringEngineTest {
         assertEquals(8.0, chemStat.maxScore, 0.001)
         assertEquals(100f, chemStat.accuracy, 0.01f)
     }
+
+    @Test
+    fun numericalEquivalenceRejectsNonFiniteAndMalformedValues() {
+        assertFalse(ExamScoringEngine.areOptionsEquivalent("NaN", "NaN", isNumerical = true))
+        assertFalse(ExamScoringEngine.areOptionsEquivalent("Infinity", "Infinity", isNumerical = true))
+        assertFalse(ExamScoringEngine.areOptionsEquivalent("not-a-number", "not-a-number", isNumerical = true))
+        assertTrue(ExamScoringEngine.areOptionsEquivalent("12.25", "12.250", isNumerical = true))
+    }
+
 }
