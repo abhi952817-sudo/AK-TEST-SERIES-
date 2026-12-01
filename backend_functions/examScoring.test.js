@@ -584,3 +584,29 @@ test("NEET UG 2026 authoritative subject breakdown includes private bonus marks 
     { subject: "Biology", total: 1, correctCount: 0, wrongCount: 0, unansweredCount: 0, bonusCount: 1, bonusMarksEarned: 4, score: 4, maxScore: 4, accuracyPercent: 0 }
   ]);
 });
+
+
+test("Private answer-key validation rejects malformed IDs, extra IDs, and duplicate source question IDs", () => {
+  const testData = { isOfficial: true, isPublic: true };
+  assert.throws(
+    () => validateAndMergeAnswerKeys(testData, [{ id: "q1", correctAnswer: "A" }], {
+      questions: [{ correctAnswer: "A" }]
+    }),
+    error => error.code === "failed-precondition"
+  );
+  assert.throws(
+    () => validateAndMergeAnswerKeys(testData, [{ id: "q1", correctAnswer: "A" }], {
+      questions: [{ id: "q1", correctAnswer: "A" }, { id: "unexpected", correctAnswer: "B" }]
+    }),
+    error => error.code === "failed-precondition"
+  );
+  assert.throws(
+    () => validateAndMergeAnswerKeys(testData, [
+      { id: "q1", correctAnswer: "A" },
+      { id: "q1", correctAnswer: "B" }
+    ], {
+      questions: [{ id: "q1", correctAnswer: "A" }]
+    }),
+    error => error.code === "failed-precondition"
+  );
+});
