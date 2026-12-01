@@ -79,3 +79,11 @@
 - Immediate run lookup after the workflow commit returned zero workflow runs. Therefore the workflow file is committed, but no test run/result is yet confirmed. Investigate Actions trigger/permissions and explicitly dispatch only if a supported dispatch action becomes available; do not label tests passed.
 - Quality rule reaffirmed: inspect each failure/log, fix only in the active branch, add regression coverage, rerun the relevant checks, and independently review the diff. If a failure is environmental or cannot be fixed safely, record it as blocked rather than masking it.
 - Existing NEET typed grading-contract design and test matrix remain the next implementation task; no special-case scoring code or Room migration has been implemented yet.
+
+
+## 2026-12-01 — Targeted Android workflow filter failure and correction
+- First authorized GitHub Actions run: `46601663415` on commit `9810eaa411ba47a2557eece49ecacccc5f57d0d6`. Backend syntax check and `node --test backend_functions/examScoring.test.js` passed.
+- Android setup and Kotlin test compilation succeeded, but Gradle reported: `No tests found for given includes: [Com.ak.testseries.exam.ExamScoringEngineTest](--tests filter)`. This was a test-selection/configuration failure, not a demonstrated scoring assertion failure. The log also contains existing deprecation warnings; they were not the cause.
+- Corrected `.github/workflows/neet-scoring-targeted.yml` to run `gradle testDebugUnitTest` without the over-restrictive class filter, so the Android unit-test task discovers tests normally. Workflow correction commit: `dd7ff7e9ba05870375743c52373e06c0b4489528`.
+- A second workflow run was observed queued: `46602371853`, on the correction commit. Its Android/backend outcomes are pending; do not call the checks passed until final job conclusions are fetched.
+- No NEET special-scoring implementation, Room migration, merge, or deployment was performed in this correction.
