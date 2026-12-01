@@ -371,6 +371,17 @@ function calculateScorePercentileFromCounts(countBelow, countEqual, totalCount) 
 }
 
 /**
+ * Single source of truth for whether a test participates in competitive ranking.
+ * Official tests are ranking-eligible by default unless explicitly disabled;
+ * explicitly opted-in public tests may also qualify.
+ */
+function isRankingEligibleTest(testData = {}) {
+  return (testData.countsTowardRanking === true ||
+          (testData.countsTowardRanking !== false && testData.isOfficial === true)) &&
+         (testData.isOfficial === true || testData.isPublic === true);
+}
+
+/**
  * Merges trusted private answer keys into questions in a fail-closed manner.
  * 
  * Rules:
@@ -384,8 +395,7 @@ function calculateScorePercentileFromCounts(countBelow, countEqual, totalCount) 
  *    - Falls back to public question properties if private key is absent.
  */
 function validateAndMergeAnswerKeys(testData, rawQuestions, privateKeyData) {
-  const countsTowardRanking = (testData.countsTowardRanking === true || (testData.countsTowardRanking !== false && testData.isOfficial === true)) &&
-                              (testData.isOfficial === true || testData.isPublic === true);
+  const countsTowardRanking = isRankingEligibleTest(testData);
 
   const keyMap = new Map();
   if (privateKeyData) {
@@ -482,6 +492,7 @@ module.exports = {
   calculatePopulationPercentile,
   calculateScorePercentileFromCounts,
   validateAndMergeAnswerKeys,
+  isRankingEligibleTest,
   getExamEligibility,
   normalizeExamKey,
 };
