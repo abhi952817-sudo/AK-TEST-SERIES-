@@ -661,3 +661,8 @@ test("Official ranking tests reject empty or malformed NORMAL private answer key
     );
   }
 });
+
+test("Answer-key verification rejects non-finite numeric values", () => {
+  assert.equal(isAnswerKeyVerified("Infinity"), false);
+  assert.equal(isAnswerKeyVerified("-Infinity"), false);
+});
