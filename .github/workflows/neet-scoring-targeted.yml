@@ -53,4 +53,4 @@ jobs:
       - name: Prepare environment file
         run: cp .env.example .env
       - name: Run focused Android scoring tests
-        run: gradle testDebugUnitTest --tests "Com.ak.testseries.exam.ExamScoringEngineTest"
+        run: gradle testDebugUnitTest
