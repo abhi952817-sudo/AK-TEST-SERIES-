@@ -584,7 +584,9 @@ function validateAndMergeAnswerKeys(testData, rawQuestions, privateKeyData) {
       const qId = String(q.id);
       const trusted = keyMap.get(qId);
       solutionKeys[qId] = {
-        correctAnswer: trusted ? trusted.correctAnswer : (countsTowardRanking ? "" : (q.correctAnswer || "")),
+        correctAnswer: trusted
+          ? (trusted.correctAnswer || (Array.isArray(trusted.acceptedAnswers) ? trusted.acceptedAnswers.join(", ") : ""))
+          : (countsTowardRanking ? "" : (q.correctAnswer || "")),
         explanation: trusted ? (trusted.explanation || "") : (countsTowardRanking ? "" : (q.explanation || ""))
       };
     }
