@@ -1,0 +1,56 @@
+name: NEET Scoring Targeted Tests
+
+on:
+  push:
+    branches:
+      - fix/align-ranking-answer-key-policy-2026-12-01
+    paths:
+      - "app/src/main/java/Com/ak/testseries/exam/**"
+      - "app/src/test/java/Com/ak/testseries/exam/**"
+      - "backend_functions/examScoring.js"
+      - "backend_functions/examScoring.test.js"
+      - "backend_functions/index.js"
+      - ".github/workflows/neet-scoring-targeted.yml"
+      - "gradle/**"
+      - "build.gradle*"
+      - "settings.gradle*"
+      - "app/build.gradle*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neet-scoring-targeted-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-scoring:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+      - name: Check backend scoring syntax
+        run: node --check backend_functions/examScoring.js
+      - name: Run backend scoring tests
+        run: node --test backend_functions/examScoring.test.js
+
+  android-scoring:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "9.3.1"
+      - name: Prepare environment file
+        run: cp .env.example .env
+      - name: Run focused Android scoring tests
+        run: gradle testDebugUnitTest --tests "Com.ak.testseries.exam.ExamScoringEngineTest"
