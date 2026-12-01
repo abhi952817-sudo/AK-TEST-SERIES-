@@ -4755,6 +4755,8 @@ fun ResultScreen(viewModel: NEETViewModel) {
             Text(if (selectedLanguage == AppLanguage.HINDI) "विषयवार विश्लेषण" else "Subject-wise Analysis", fontWeight = FontWeight.Bold, fontSize = 16.sp)
             Spacer(modifier = Modifier.height(8.dp))
 
+            val hasVersionedServerBreakdown = result.verifiedServerSide &&
+                result.scoringVersion != null && result.subjectBreakdownJson != "[]"
             val subjectStats = remember(questions, result, activeTest) {
                 if (hasVersionedServerBreakdown) {
                     try {
