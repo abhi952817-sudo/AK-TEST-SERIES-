@@ -10,6 +10,7 @@ const {
   calculatePopulationPercentile,
   calculateScorePercentileFromCounts,
   isRankingEligibleTest,
+  validateAndMergeAnswerKeys,
   normalizeExamKey,
 } = require("./examScoring.js");
 
@@ -390,4 +391,21 @@ test("Ranking eligibility policy is consistent for answer-key protection and pro
   assert.strictEqual(isRankingEligibleTest({ isOfficial: true, isPublic: true, countsTowardRanking: false }), false);
   assert.strictEqual(isRankingEligibleTest({ isOfficial: false, isPublic: true, countsTowardRanking: true }), true);
   assert.strictEqual(isRankingEligibleTest({ isOfficial: false, isPublic: false, countsTowardRanking: true }), false);
+});
+
+
+test("Duplicate private answer-key question IDs are rejected", () => {
+  const testData = { isOfficial: true, isPublic: true };
+  const questions = [{ id: "q1", question: "Question 1", options: ["A", "B", "C", "D"] }];
+  const privateKeyData = {
+    questions: [
+      { id: "q1", correctAnswer: "A" },
+      { id: "q1", correctAnswer: "B" }
+    ]
+  };
+
+  assert.throws(
+    () => validateAndMergeAnswerKeys(testData, questions, privateKeyData),
+    (err) => err.code === "failed-precondition" && /duplicate/i.test(err.message)
+  );
 });
