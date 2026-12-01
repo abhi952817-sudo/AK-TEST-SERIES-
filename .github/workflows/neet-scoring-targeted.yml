@@ -6,7 +6,12 @@ on:
       - fix/align-ranking-answer-key-policy-2026-12-01
     paths:
       - "app/src/main/java/Com/ak/testseries/exam/**"
+      - "app/src/main/java/Com/ak/testseries/data/**"
+      - "app/src/main/java/Com/ak/testseries/viewmodel/**"
+      - "app/src/main/java/Com/ak/testseries/MainActivity.kt"
       - "app/src/test/java/Com/ak/testseries/exam/**"
+      - "app/src/test/java/Com/ak/testseries/data/**"
+      - "app/schemas/**"
       - "backend_functions/examScoring.js"
       - "backend_functions/examScoring.test.js"
       - "backend_functions/index.js"
