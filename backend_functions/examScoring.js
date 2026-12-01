@@ -6,7 +6,7 @@
 const crypto = require("node:crypto");
 
 const VALID_ANSWER_OPTIONS = new Set(["A", "B", "C", "D", "E", "1", "2", "3", "4", "5"]);
-const STRICT_NUMBER_REGEX = /^[+-]?(\\d+(\\.\\d+)?|\\.\\d+)$/;
+const STRICT_NUMBER_REGEX = /^[+-]?(\d+(\.\d+)?|\.\d+)$/;
 
 function isVerifiedAnswerPart(value) {
   const clean = String(value).trim().toUpperCase();
