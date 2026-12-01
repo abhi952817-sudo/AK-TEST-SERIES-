@@ -438,7 +438,7 @@ test("NEET UG 2026 private grading metadata is merged only for the exact version
   assert.deepEqual(merged.questions[0].acceptedAnswers, ["A", "C"]);
   assert.equal(merged.questions[0].explanation, "Trusted explanation");
   assert.deepEqual(merged.solutionKeys.q1, {
-    correctAnswer: undefined,
+    correctAnswer: "A, C",
     explanation: "Trusted explanation"
   });
   assert.equal(Object.hasOwn(merged.solutionKeys.q1, "scoringStatus"), false);
