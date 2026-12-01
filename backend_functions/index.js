@@ -364,6 +364,8 @@ exports.submitTestAttemptServerSide = functions.https.onCall(async (data, contex
           skippedCount: existing.skippedCount,
           positiveMarksEarned: existing.positiveMarksEarned || 0,
           negativeMarksPenalty: existing.negativeMarksPenalty || 0,
+          bonusCount: existing.bonusCount || 0,
+          bonusMarksEarned: existing.bonusMarksEarned || 0,
           isFirstAttempt: existing.isFirstAttempt || false,
           countsTowardRanking: existing.countsTowardRanking || false,
           isRetry: true
@@ -466,6 +468,9 @@ exports.submitTestAttemptServerSide = functions.https.onCall(async (data, contex
       skippedCount: evalResult.unansweredCount,
       positiveMarksEarned: evalResult.positiveMarksEarned,
       negativeMarksPenalty: evalResult.negativeMarksPenalty,
+      bonusCount: evalResult.bonusCount,
+      bonusMarksEarned: evalResult.bonusMarksEarned,
+      scoringVersion: testData.scoringVersion || null,
       timeSpentSeconds: cleanTimeSpent,
       dateTaken: clientTimestamp || Date.now(),
       answersJson: typeof answers === "string" ? answers : JSON.stringify(answers),
@@ -538,6 +543,9 @@ exports.submitTestAttemptServerSide = functions.https.onCall(async (data, contex
       skippedCount: evalResult.unansweredCount,
       positiveMarksEarned: evalResult.positiveMarksEarned,
       negativeMarksPenalty: evalResult.negativeMarksPenalty,
+      bonusCount: evalResult.bonusCount,
+      bonusMarksEarned: evalResult.bonusMarksEarned,
+      scoringVersion: testData.scoringVersion || null,
       isFirstAttempt,
       countsTowardRanking,
     };
