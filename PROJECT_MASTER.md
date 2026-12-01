@@ -144,3 +144,11 @@
 - Both jobs completed with success: backend-scoring (syntax + backend scoring tests) and android-scoring (focused Android scoring tests + Room schema upload). The Android job completed at 2026-12-01 08:53:35 UTC; the workflow completed at 08:53:36 UTC.
 - The prior Foojay plugin-resolution blocker is cleared for this run. This confirms the targeted workflow passed; it does not by itself prove all NEET 2026 exception-scoring work is complete or reviewed.
 - Next: inspect exact run/job logs and test scope, then continue the remaining NEET trusted-metadata, Android persistence/result parity, migration-safety, and independent-review tasks. Do not merge or deploy based only on this workflow pass.
+
+
+## 2026-12-01 — Successful run log review
+- Retrieved and reviewed logs for both completed jobs in run 46610525179 (not just the summary page).
+- Backend log confirms TAP totals: 36 tests, 36 passed, 0 failed, 0 skipped.
+- Android log confirms `BUILD SUCCESSFUL` in 3m 41s, 34 actionable tasks executed, and successful upload of artifact `room-schema-21` (artifact ID 15468591313).
+- Non-blocking workflow warnings observed: Node.js 20 action deprecation notices and Node deprecation warnings (`punycode`, `url.parse()`). These did not fail either job. Track action-runtime upgrades separately; do not mix them into scoring fixes without review.
+- Follow-up audit item: schema artifact is version 21, while an earlier checkpoint described Room version 20. Reconcile the current AppDatabase version/migration chain and generated schema 21 against the active branch before any migration or release claim.
