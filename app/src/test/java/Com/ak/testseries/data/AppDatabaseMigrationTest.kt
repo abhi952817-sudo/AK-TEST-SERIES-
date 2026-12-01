@@ -789,5 +789,89 @@ class AppDatabaseMigrationTest {
 
         db.close()
     }
+
+    @Test
+    fun testMigration20To21_preservesAttemptsAndAddsSafeScoringDefaults() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val callback = object : SupportSQLiteOpenHelper.Callback(20) {
+            override fun onCreate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE attempts (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        userId TEXT NOT NULL,
+                        testId TEXT NOT NULL,
+                        testTitle TEXT NOT NULL,
+                        score REAL NOT NULL,
+                        maxScore REAL NOT NULL,
+                        percentile REAL NOT NULL,
+                        accuracy REAL NOT NULL,
+                        correctCount INTEGER NOT NULL,
+                        incorrectCount INTEGER NOT NULL,
+                        skippedCount INTEGER NOT NULL,
+                        timeSpentSeconds INTEGER NOT NULL,
+                        dateTaken INTEGER NOT NULL,
+                        answersJson TEXT NOT NULL,
+                        attemptSessionToken TEXT NOT NULL,
+                        verifiedServerSide INTEGER NOT NULL,
+                        submissionStatus TEXT NOT NULL
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_attempts_userId_attemptSessionToken ON attempts(userId, attemptSessionToken)")
+            }
+
+            override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+        }
+
+        val config = SupportSQLiteOpenHelper.Configuration.builder(context)
+            .name("test_db_migration_20_21")
+            .callback(callback)
+            .build()
+        val helper = FrameworkSQLiteOpenHelperFactory().create(config)
+        val db = helper.writableDatabase
+
+        db.execSQL("""
+            INSERT INTO attempts (
+                userId, testId, testTitle, score, maxScore, percentile, accuracy,
+                correctCount, incorrectCount, skippedCount, timeSpentSeconds,
+                dateTaken, answersJson, attemptSessionToken, verifiedServerSide, submissionStatus
+            ) VALUES (
+                'student_1', 'neet_test_1', 'NEET Mock', 320.0, 720.0, 0.0, 75.0,
+                80, 20, 80, 3600, 1700000000, '{"q1":"A"}', 'session_1', 1, 'CONFIRMED'
+            )
+        """.trimIndent())
+
+        AppDatabase.MIGRATION_20_21.migrate(db)
+
+        val cursor = db.query("""
+            SELECT userId, testId, score, correctCount, incorrectCount, skippedCount,
+                   negativeMarksPenalty, bonusCount, bonusMarksEarned, subjectBreakdownJson, scoringVersion
+            FROM attempts WHERE attemptSessionToken = 'session_1'
+        """.trimIndent())
+        assertTrue("Existing attempt must survive v20->v21 migration", cursor.moveToFirst())
+        assertEquals("student_1", cursor.getString(cursor.getColumnIndexOrThrow("userId")))
+        assertEquals("neet_test_1", cursor.getString(cursor.getColumnIndexOrThrow("testId")))
+        assertEquals(320.0, cursor.getDouble(cursor.getColumnIndexOrThrow("score")), 0.001)
+        assertEquals(80, cursor.getInt(cursor.getColumnIndexOrThrow("correctCount")))
+        assertEquals(20, cursor.getInt(cursor.getColumnIndexOrThrow("incorrectCount")))
+        assertEquals(80, cursor.getInt(cursor.getColumnIndexOrThrow("skippedCount")))
+        assertEquals(0.0, cursor.getDouble(cursor.getColumnIndexOrThrow("negativeMarksPenalty")), 0.001)
+        assertEquals(0, cursor.getInt(cursor.getColumnIndexOrThrow("bonusCount")))
+        assertEquals(0.0, cursor.getDouble(cursor.getColumnIndexOrThrow("bonusMarksEarned")), 0.001)
+        assertEquals("[]", cursor.getString(cursor.getColumnIndexOrThrow("subjectBreakdownJson")))
+        assertTrue(cursor.isNull(cursor.getColumnIndexOrThrow("scoringVersion")))
+        cursor.close()
+
+        val indexCursor = db.query("PRAGMA index_list('attempts')")
+        val indices = mutableSetOf<String>()
+        while (indexCursor.moveToNext()) {
+            indices.add(indexCursor.getString(indexCursor.getColumnIndexOrThrow("name")))
+        }
+        indexCursor.close()
+        assertTrue("Attempt idempotency index must survive migration", indices.contains("index_attempts_userId_attemptSessionToken"))
+
+        db.close()
+        helper.close()
+    }
+
 }
 
