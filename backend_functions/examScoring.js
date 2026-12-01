@@ -574,20 +574,49 @@ function validatePrivateScoringMetadata(testData, trustedKey) {
 
 function validateAndMergeAnswerKeys(testData, rawQuestions, privateKeyData) {
   const countsTowardRanking = isRankingEligibleTest(testData);
+  if (!Array.isArray(rawQuestions)) {
+    const err = new Error("Source questions must be an array.");
+    err.code = "failed-precondition";
+    throw err;
+  }
+
+  const rawQuestionIds = new Set();
+  for (const question of rawQuestions) {
+    const questionId = question && typeof question.id === "string" ? question.id.trim() : "";
+    if (!questionId || rawQuestionIds.has(questionId)) {
+      const err = new Error("Source test contains a missing or duplicate question ID.");
+      err.code = "failed-precondition";
+      throw err;
+    }
+    rawQuestionIds.add(questionId);
+  }
 
   const keyMap = new Map();
   if (privateKeyData) {
-    const keyList = privateKeyData.questions || privateKeyData.keys || [];
+    const keyList = privateKeyData.questions ?? privateKeyData.keys ?? [];
+    if (!Array.isArray(keyList)) {
+      const err = new Error("Private answer-key questions must be an array.");
+      err.code = "failed-precondition";
+      throw err;
+    }
     for (const item of keyList) {
-      if (item && item.id) {
-        const questionId = String(item.id);
-        if (keyMap.has(questionId)) {
-          const err = new Error(`Private answer key contains duplicate question ID: ${questionId}`);
-          err.code = "failed-precondition";
-          throw err;
-        }
-        keyMap.set(questionId, item);
+      const questionId = item && typeof item.id === "string" ? item.id.trim() : "";
+      if (!questionId) {
+        const err = new Error("Private answer key contains an entry with a missing or invalid question ID.");
+        err.code = "failed-precondition";
+        throw err;
       }
+      if (keyMap.has(questionId)) {
+        const err = new Error("Private answer key contains duplicate question ID: " + questionId);
+        err.code = "failed-precondition";
+        throw err;
+      }
+      if (!rawQuestionIds.has(questionId)) {
+        const err = new Error("Private answer key contains an unexpected question ID: " + questionId);
+        err.code = "failed-precondition";
+        throw err;
+      }
+      keyMap.set(questionId, item);
     }
   }
 
@@ -598,7 +627,7 @@ function validateAndMergeAnswerKeys(testData, rawQuestions, privateKeyData) {
   }
 
   const mergedQuestions = rawQuestions.map(q => {
-    const qId = String(q.id);
+    const qId = q.id.trim();
     if (keyMap.has(qId)) {
       const trusted = keyMap.get(qId);
       const scoringMetadata = validatePrivateScoringMetadata(testData, trusted);
@@ -608,32 +637,29 @@ function validateAndMergeAnswerKeys(testData, rawQuestions, privateKeyData) {
         explanation: trusted.explanation || q.explanation || "",
         ...scoringMetadata
       };
-    } else {
-      if (countsTowardRanking) {
-        const err = new Error(`Official ranking-eligible test is missing trusted grading key for question ID: ${qId}`);
-        err.code = "failed-precondition";
-        throw err;
-      }
-      return {
-        ...q,
-        correctAnswer: q.correctAnswer || "",
-        explanation: q.explanation || ""
-      };
     }
+    if (countsTowardRanking) {
+      const err = new Error("Official ranking-eligible test is missing trusted grading key for question ID: " + qId);
+      err.code = "failed-precondition";
+      throw err;
+    }
+    return {
+      ...q,
+      correctAnswer: q.correctAnswer || "",
+      explanation: q.explanation || ""
+    };
   });
 
   const solutionKeys = {};
   for (const q of mergedQuestions) {
-    if (q.id) {
-      const qId = String(q.id);
-      const trusted = keyMap.get(qId);
-      solutionKeys[qId] = {
-        correctAnswer: trusted
-          ? (trusted.correctAnswer || (Array.isArray(trusted.acceptedAnswers) ? trusted.acceptedAnswers.join(", ") : ""))
-          : (countsTowardRanking ? "" : (q.correctAnswer || "")),
-        explanation: trusted ? (trusted.explanation || "") : (countsTowardRanking ? "" : (q.explanation || ""))
-      };
-    }
+    const qId = q.id.trim();
+    const trusted = keyMap.get(qId);
+    solutionKeys[qId] = {
+      correctAnswer: trusted
+        ? (trusted.correctAnswer || (Array.isArray(trusted.acceptedAnswers) ? trusted.acceptedAnswers.join(", ") : ""))
+        : (countsTowardRanking ? "" : (q.correctAnswer || "")),
+      explanation: trusted ? (trusted.explanation || "") : (countsTowardRanking ? "" : (q.explanation || ""))
+    };
   }
 
   return { questions: mergedQuestions, solutionKeys };
