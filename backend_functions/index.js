@@ -293,9 +293,7 @@ exports.submitTestAttemptServerSide = functions.https.onCall(async (data, contex
     (scoringPolicyIdentity.scoringVersion === "neet-ug-2026-v1" || scoringPolicyIdentity.scoringVersion === "1") &&
     scoringPolicyIdentity.stageId === "neet_main" &&
     scoringPolicyIdentity.paperId === "neet_paper_1";
-  const scoringSourceUrl = isNeetUg2026Policy
-    ? NEET_UG_2026_SOURCE_URL
-    : (typeof testData.scoringSourceUrl === "string" ? testData.scoringSourceUrl : null);
+  const scoringSourceUrl = isNeetUg2026Policy ? NEET_UG_2026_SOURCE_URL : null;
 
   // Validate question IDs and payload format
   const validQuestionIds = new Set(questions.map(q => String(q.id)));
