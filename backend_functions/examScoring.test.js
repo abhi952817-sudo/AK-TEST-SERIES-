@@ -667,3 +667,8 @@ test("Answer-key verification rejects non-finite numeric values", () => {
   assert.equal(isAnswerKeyVerified("-Infinity"), false);
   assert.equal(isAnswerKeyVerified("1e309"), false);
 });
+
+test("Numeric zero is a valid verified numerical answer key", () => {
+  assert.equal(isAnswerKeyVerified("0"), true);
+  assert.equal(isAnswerKeyVerified(0), true);
+});
