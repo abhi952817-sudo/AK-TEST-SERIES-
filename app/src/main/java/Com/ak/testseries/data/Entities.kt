@@ -1,5 +1,6 @@
 package Com.ak.testseries.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -106,7 +107,12 @@ data class AttemptEntity(
     val answersJson: String, // String-encoded state of user answers
     val attemptSessionToken: String = "", // Stable idempotency key for deduplication
     val verifiedServerSide: Boolean = false, // Server verification guarantee
-    val submissionStatus: String = "CONFIRMED" // CONFIRMED, PENDING, OFFLINE
+    val submissionStatus: String = "CONFIRMED", // CONFIRMED, PENDING, OFFLINE
+    @ColumnInfo(defaultValue = "0.0") val negativeMarksPenalty: Double = 0.0,
+    @ColumnInfo(defaultValue = "0") val bonusCount: Int = 0,
+    @ColumnInfo(defaultValue = "0.0") val bonusMarksEarned: Double = 0.0,
+    @ColumnInfo(defaultValue = "'[]'") val subjectBreakdownJson: String = "[]",
+    val scoringVersion: String? = null
 )
 
 data class QuestionReport(
