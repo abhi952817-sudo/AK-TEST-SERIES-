@@ -15,7 +15,7 @@ function isVerifiedAnswerPart(value) {
 }
 
 function isAnswerKeyVerified(key) {
-  if (!key) return false;
+  if (key === null || key === undefined) return false;
   const clean = String(key).trim().toUpperCase();
   if (clean.length === 0) return false;
   if (clean.includes(",")) {
