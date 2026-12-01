@@ -276,11 +276,11 @@ function evaluateTestAttempt(targetExam, questions, userAnswers, timeSpentSecond
   let unansweredCount = 0;
   let attemptedCount = 0;
   let bonusCount = 0;
-
   let positiveMarksEarned = 0.0;
   let negativeMarksPenalty = 0.0;
   let bonusMarksEarned = 0.0;
   let maxPossible = 0.0;
+  const subjectGroups = new Map();
 
   const allowedStatuses = NEET_UG_2026_SCORING_STATUSES;
   for (const q of questions) {
@@ -300,18 +300,37 @@ function evaluateTestAttempt(targetExam, questions, userAnswers, timeSpentSecond
       : baseScheme;
     maxPossible += scheme.pos;
 
+    const subject = String(q.subject || q.subjectName || q.subjectId || "Unspecified").trim() || "Unspecified";
+    if (!subjectGroups.has(subject)) {
+      subjectGroups.set(subject, {
+        subject, total: 0, attemptedCount: 0, correctCount: 0, wrongCount: 0,
+        unansweredCount: 0, bonusCount: 0, positiveMarksEarned: 0,
+        negativeMarksPenalty: 0, bonusMarksEarned: 0, maxScore: 0
+      });
+    }
+    const group = subjectGroups.get(subject);
+    group.total++;
+    group.maxScore += scheme.pos;
+
     const isTitaOrNumerical = (q.questionType || "").toUpperCase() === "TITA" ||
       (q.questionType || "").toUpperCase() === "NUMERICAL" ||
       (q.questionType || "").toUpperCase() === "NUMERICAL_VALUE";
     const effectiveNegMark = (isCat && isTitaOrNumerical) ? 0.0 : scheme.neg;
     const isAnswered = Boolean(userOpt && userOpt !== "SKIPPED");
 
-    if (!isAnswered) unansweredCount++;
-    else attemptedCount++;
+    if (!isAnswered) {
+      unansweredCount++;
+      group.unansweredCount++;
+    } else {
+      attemptedCount++;
+      group.attemptedCount++;
+    }
 
     if (status === "DROPPED" || status === "NO_VALID_OPTION" || status === "INVALID_QUESTION") {
       bonusCount++;
       bonusMarksEarned += scheme.pos;
+      group.bonusCount++;
+      group.bonusMarksEarned += scheme.pos;
       continue;
     }
 
@@ -319,12 +338,15 @@ function evaluateTestAttempt(targetExam, questions, userAnswers, timeSpentSecond
       if (isAnswered) {
         bonusCount++;
         bonusMarksEarned += scheme.pos;
+        group.bonusCount++;
+        group.bonusMarksEarned += scheme.pos;
       }
       continue;
     }
 
     if (!isAnswered) continue;
 
+    let isCorrect = false;
     if (status === "MULTIPLE_CORRECT") {
       const acceptedAnswers = Array.isArray(q.acceptedAnswers)
         ? q.acceptedAnswers.map(value => String(value).trim().toUpperCase())
@@ -336,34 +358,55 @@ function evaluateTestAttempt(targetExam, questions, userAnswers, timeSpentSecond
         error.code = "failed-precondition";
         throw error;
       }
-      if (isUserAnswerCorrect(userOpt, acceptedAnswers.join(", "), isTitaOrNumerical)) {
-        correctCount++;
-        positiveMarksEarned += scheme.pos;
-      } else {
-        wrongCount++;
-        negativeMarksPenalty += effectiveNegMark;
-      }
-      continue;
+      isCorrect = isUserAnswerCorrect(userOpt, acceptedAnswers.join(", "), isTitaOrNumerical);
+    } else {
+      const isKeyVerified = isAnswerKeyVerified(correctOpt);
+      if (!isKeyVerified) continue;
+      isCorrect = isUserAnswerCorrect(userOpt, correctOpt, isTitaOrNumerical);
     }
 
-    const isKeyVerified = isAnswerKeyVerified(correctOpt);
-    if (!isKeyVerified) {
-      // Unverified normal answer key: no marks and no accuracy distortion.
-    } else if (isUserAnswerCorrect(userOpt, correctOpt, isTitaOrNumerical)) {
+    if (isCorrect) {
       correctCount++;
       positiveMarksEarned += scheme.pos;
+      group.correctCount++;
+      group.positiveMarksEarned += scheme.pos;
     } else {
       wrongCount++;
       negativeMarksPenalty += effectiveNegMark;
+      group.wrongCount++;
+      group.negativeMarksPenalty += effectiveNegMark;
     }
   }
 
+  const round = value => Math.round(value * 100) / 100;
   const rawScore = positiveMarksEarned + bonusMarksEarned - negativeMarksPenalty;
   const finalScore = Math.max(0.0, rawScore);
   const accuracyDenominator = correctCount + wrongCount;
   const accuracyPercent = accuracyDenominator > 0
-    ? Math.round((correctCount / accuracyDenominator) * 10000) / 100
+    ? round((correctCount / accuracyDenominator) * 100)
     : 0.0;
+  const subjectBreakdown = Array.from(subjectGroups.values()).map(group => {
+    const subjectRawScore = group.positiveMarksEarned + group.bonusMarksEarned - group.negativeMarksPenalty;
+    const subjectAccuracyDenominator = group.correctCount + group.wrongCount;
+    return {
+      subject: group.subject,
+      total: group.total,
+      attemptedCount: group.attemptedCount,
+      correctCount: group.correctCount,
+      wrongCount: group.wrongCount,
+      unansweredCount: group.unansweredCount,
+      bonusCount: group.bonusCount,
+      positiveMarksEarned: round(group.positiveMarksEarned),
+      negativeMarksPenalty: round(group.negativeMarksPenalty),
+      bonusMarksEarned: round(group.bonusMarksEarned),
+      rawScore: round(subjectRawScore),
+      score: round(Math.max(0.0, subjectRawScore)),
+      maxScore: round(group.maxScore),
+      accuracyPercent: subjectAccuracyDenominator > 0
+        ? round((group.correctCount / subjectAccuracyDenominator) * 100)
+        : 0.0
+    };
+  });
 
   return {
     totalQuestions: questions.length,
@@ -372,13 +415,14 @@ function evaluateTestAttempt(targetExam, questions, userAnswers, timeSpentSecond
     wrongCount,
     unansweredCount,
     bonusCount,
-    positiveMarksEarned: Math.round(positiveMarksEarned * 100) / 100,
-    negativeMarksPenalty: Math.round(negativeMarksPenalty * 100) / 100,
-    bonusMarksEarned: Math.round(bonusMarksEarned * 100) / 100,
-    rawScore: Math.round(rawScore * 100) / 100,
-    finalScore: Math.round(finalScore * 100) / 100,
-    maxScore: Math.round(maxPossible * 100) / 100,
+    positiveMarksEarned: round(positiveMarksEarned),
+    negativeMarksPenalty: round(negativeMarksPenalty),
+    bonusMarksEarned: round(bonusMarksEarned),
+    rawScore: round(rawScore),
+    finalScore: round(finalScore),
+    maxScore: round(maxPossible),
     accuracyPercent,
+    subjectBreakdown,
     percentile: 0.0,
     timeSpentSeconds,
     correctMarksPerQuestion: baseScheme.pos,
