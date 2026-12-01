@@ -34,3 +34,15 @@
 - Do not merge this branch until tests and review pass.
 - Do not deploy Functions or change Firestore data/rules as part of this patch.
 - Do not claim completion based only on committed source changes.
+
+
+## 2026-12-01 — NEET scoring parity checkpoint
+- Re-verified the active repository and working branch; main remains untouched.
+- Confirmed Android numerical comparison accepted identical non-finite strings such as NaN before validating the numeric value, while the backend strict numerical comparator rejects non-finite/malformed values. This was a concrete Android/backend parity defect.
+- Fixed Android ExamScoringEngine.areOptionsEquivalent(..., isNumerical = true) to parse both values and require finite numbers before comparing; non-numerical option equivalence remains separate.
+- Added focused Android regression coverage for NaN, Infinity, malformed text, and equivalent finite decimals.
+- Commits: 94d94e00f45b9b9325cbcad760582a5affa01b24 (Android fix); e24db48a41cd060bf25b862733f64598294ead73 (Android regression test).
+- Verified by re-fetching both changed files and confirming the expected implementation/test are present. Automated tests have NOT been run; do not mark this fix test-passed.
+- Branch comparison at checkpoint: 9 commits ahead, 0 behind main; changed paths include the existing backend eligibility fix and the two Android scoring files. No merge or deployment.
+- Parallel execution constraint: connected GitHub actions are available, but this chat does not expose a native Codex task/thread creation interface or a verified shared local checkout for the Coordinator. Therefore no parallel writer tasks were fabricated; continue with non-overlapping read-only audits and sequential reviewed edits until safe task coordination is available.
+- Next: inspect NEET exception handling and golden fixtures on the question-level candidate branch; map each rule to Android/backend call sites, then add parity vectors before any further implementation.
