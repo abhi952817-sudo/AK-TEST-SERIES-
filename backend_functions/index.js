@@ -290,7 +290,7 @@ exports.submitTestAttemptServerSide = functions.https.onCall(async (data, contex
   const isNeetUg2026Policy =
     scoringPolicyIdentity.examId === "neet_ug" &&
     scoringPolicyIdentity.examYear === "2026" &&
-    (scoringPolicyIdentity.scoringVersion === "neet-ug-2026-v1" || scoringPolicyIdentity.scoringVersion === "1") &&
+    (testData.scoringVersion === "neet-ug-2026-v1" || testData.scoringVersion === 1) &&
     scoringPolicyIdentity.stageId === "neet_main" &&
     scoringPolicyIdentity.paperId === "neet_paper_1";
   const scoringSourceUrl = isNeetUg2026Policy ? NEET_UG_2026_SOURCE_URL : null;
