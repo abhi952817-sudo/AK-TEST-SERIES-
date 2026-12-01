@@ -4525,6 +4525,13 @@ class NEETViewModel(application: Application) : AndroidViewModel(application) {
                             val serverCorrect = (resultMap["correctCount"] as? Number)?.toInt() ?: attempt.correctCount
                             val serverIncorrect = (resultMap["incorrectCount"] as? Number)?.toInt() ?: attempt.incorrectCount
                             val serverSkipped = (resultMap["skippedCount"] as? Number)?.toInt() ?: attempt.skippedCount
+                            val serverNegativePenalty = (resultMap["negativeMarksPenalty"] as? Number)?.toDouble() ?: attempt.negativeMarksPenalty
+                            val serverBonusCount = (resultMap["bonusCount"] as? Number)?.toInt() ?: 0
+                            val serverBonusMarks = (resultMap["bonusMarksEarned"] as? Number)?.toDouble() ?: 0.0
+                            val serverSubjectBreakdown = try {
+                                org.json.JSONArray(resultMap["subjectBreakdown"] as? Collection<*> ?: emptyList<Any>()).toString()
+                            } catch (_: Exception) { "[]" }
+                            val serverScoringVersion = resultMap["scoringVersion"] as? String
 
                             attempt = attempt.copy(
                                 score = serverScore,
@@ -4534,6 +4541,11 @@ class NEETViewModel(application: Application) : AndroidViewModel(application) {
                                 correctCount = serverCorrect,
                                 incorrectCount = serverIncorrect,
                                 skippedCount = serverSkipped,
+                                negativeMarksPenalty = serverNegativePenalty,
+                                bonusCount = serverBonusCount,
+                                bonusMarksEarned = serverBonusMarks,
+                                subjectBreakdownJson = serverSubjectBreakdown,
+                                scoringVersion = serverScoringVersion,
                                 verifiedServerSide = true,
                                 submissionStatus = "CONFIRMED"
                             )
@@ -6544,12 +6556,30 @@ class NEETViewModel(application: Application) : AndroidViewModel(application) {
                                     val serverMaxScore = (resultMap["maxScore"] as? Number)?.toDouble() ?: localAttempt.maxScore
                                     val serverPercentile = (resultMap["percentile"] as? Number)?.toDouble() ?: 0.0
                                     val serverAccuracy = (resultMap["accuracy"] as? Number)?.toDouble() ?: localAttempt.accuracy
+                                    val serverCorrect = (resultMap["correctCount"] as? Number)?.toInt() ?: localAttempt.correctCount
+                                    val serverIncorrect = (resultMap["incorrectCount"] as? Number)?.toInt() ?: localAttempt.incorrectCount
+                                    val serverSkipped = (resultMap["skippedCount"] as? Number)?.toInt() ?: localAttempt.skippedCount
+                                    val serverNegativePenalty = (resultMap["negativeMarksPenalty"] as? Number)?.toDouble() ?: 0.0
+                                    val serverBonusCount = (resultMap["bonusCount"] as? Number)?.toInt() ?: 0
+                                    val serverBonusMarks = (resultMap["bonusMarksEarned"] as? Number)?.toDouble() ?: 0.0
+                                    val serverSubjectBreakdown = try {
+                                        org.json.JSONArray(resultMap["subjectBreakdown"] as? Collection<*> ?: emptyList<Any>()).toString()
+                                    } catch (_: Exception) { "[]" }
+                                    val serverScoringVersion = resultMap["scoringVersion"] as? String
 
                                     val confirmedAttempt = localAttempt.copy(
                                         score = serverScore,
                                         maxScore = serverMaxScore,
                                         percentile = serverPercentile,
                                         accuracy = serverAccuracy,
+                                        correctCount = serverCorrect,
+                                        incorrectCount = serverIncorrect,
+                                        skippedCount = serverSkipped,
+                                        negativeMarksPenalty = serverNegativePenalty,
+                                        bonusCount = serverBonusCount,
+                                        bonusMarksEarned = serverBonusMarks,
+                                        subjectBreakdownJson = serverSubjectBreakdown,
+                                        scoringVersion = serverScoringVersion,
                                         verifiedServerSide = true,
                                         submissionStatus = "CONFIRMED"
                                     )
@@ -6589,7 +6619,14 @@ class NEETViewModel(application: Application) : AndroidViewModel(application) {
                                 answersJson = doc.getString("answersJson") ?: "{}",
                                 attemptSessionToken = doc.getString("attemptSessionToken") ?: "",
                                 verifiedServerSide = doc.getBoolean("verifiedServerSide") ?: true,
-                                submissionStatus = "CONFIRMED"
+                                submissionStatus = "CONFIRMED",
+                                negativeMarksPenalty = doc.getDouble("negativeMarksPenalty") ?: 0.0,
+                                bonusCount = doc.getLong("bonusCount")?.toInt() ?: 0,
+                                bonusMarksEarned = doc.getDouble("bonusMarksEarned") ?: 0.0,
+                                subjectBreakdownJson = try {
+                                    org.json.JSONArray(doc.get("subjectBreakdown") as? Collection<*> ?: emptyList<Any>()).toString()
+                                } catch (_: Exception) { "[]" },
+                                scoringVersion = doc.getString("scoringVersion")
                             )
                             repository.insertAttempt(attempt)
                         }
