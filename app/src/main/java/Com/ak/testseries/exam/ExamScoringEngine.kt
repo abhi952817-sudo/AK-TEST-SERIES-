@@ -26,17 +26,21 @@ object ExamScoringEngine {
 
     val VALID_ANSWER_OPTIONS = setOf("A", "B", "C", "D", "E", "1", "2", "3", "4", "5")
 
+    private val STRICT_NUMBER_REGEX = Regex("^[+-]?(\\d+(\\.\\d+)?|\\.\\d+)$")
+
+    private fun isVerifiedAnswerPart(value: String): Boolean {
+        val clean = value.trim().uppercase()
+        if (clean in VALID_ANSWER_OPTIONS) return true
+        if (!STRICT_NUMBER_REGEX.matches(clean)) return false
+        return clean.toDoubleOrNull()?.isFinite() == true
+    }
+
     fun isAnswerKeyVerified(key: String): Boolean {
         val clean = key.trim().uppercase()
         if (clean.isEmpty()) return false
-        if (clean in VALID_ANSWER_OPTIONS || clean.toDoubleOrNull() != null) return true
-        if (clean.contains(",")) {
-            val parts = clean.split(",").map { it.trim() }
-            if (parts.isNotEmpty() && parts.all { it in VALID_ANSWER_OPTIONS || it.toDoubleOrNull() != null }) {
-                return true
-            }
-        }
-        return false
+        if (!clean.contains(",")) return isVerifiedAnswerPart(clean)
+        val parts = clean.split(",").map { it.trim() }
+        return parts.isNotEmpty() && parts.all(::isVerifiedAnswerPart)
     }
 
     fun areOptionsEquivalent(ans1: String, ans2: String, isNumerical: Boolean = false): Boolean {

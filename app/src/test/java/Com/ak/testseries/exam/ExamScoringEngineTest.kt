@@ -359,4 +359,20 @@ class ExamScoringEngineTest {
         assertFalse(ExamScoringEngine.isAnswerKeyVerified("-Infinity"))
         assertFalse(ExamScoringEngine.isAnswerKeyVerified("NaN"))
     }
+
+    @Test
+    fun testAnswerKeyVerificationMatchesBackendStrictFiniteNumberContract() {
+        // The backend accepts only finite decimal literals, not JVM special values or exponent notation.
+        assertFalse(ExamScoringEngine.isAnswerKeyVerified("NaN"))
+        assertFalse(ExamScoringEngine.isAnswerKeyVerified("Infinity"))
+        assertFalse(ExamScoringEngine.isAnswerKeyVerified("-Infinity"))
+        assertFalse(ExamScoringEngine.isAnswerKeyVerified("1e3"))
+        assertFalse(ExamScoringEngine.isAnswerKeyVerified("A, NaN"))
+        assertFalse(ExamScoringEngine.isAnswerKeyVerified("B, Infinity"))
+
+        assertTrue(ExamScoringEngine.isAnswerKeyVerified("+12"))
+        assertTrue(ExamScoringEngine.isAnswerKeyVerified(".5"))
+        assertTrue(ExamScoringEngine.isAnswerKeyVerified("-0.25"))
+        assertTrue(ExamScoringEngine.isAnswerKeyVerified("A, C"))
+    }
 }
