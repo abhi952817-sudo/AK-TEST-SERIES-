@@ -11,6 +11,7 @@ const {
   calculateScorePercentileFromCounts,
   isRankingEligibleTest,
   validateAndMergeAnswerKeys,
+  createAnswerKeyFingerprint,
   normalizeExamKey,
 } = require("./examScoring.js");
 
@@ -626,4 +627,23 @@ test("Public question payload cannot inject trusted NEET exception grading metad
   );
   assert.equal(merged.questions[0].scoringStatus, "NORMAL");
   assert.equal(Object.hasOwn(merged.questions[0], "acceptedAnswers"), false);
+});
+
+
+test("Validated answer-key fingerprint is deterministic and changes when trusted grading changes", () => {
+  const first = [
+    { id: "q2", scoringStatus: "DROPPED", correctAnswer: "" },
+    { id: "q1", scoringStatus: "MULTIPLE_CORRECT", acceptedAnswers: ["C", "A"], correctAnswer: "" }
+  ];
+  const reordered = [
+    { id: "q1", scoringStatus: "MULTIPLE_CORRECT", acceptedAnswers: ["A", "C"], correctAnswer: "" },
+    { id: "q2", scoringStatus: "DROPPED", correctAnswer: "" }
+  ];
+  const changed = [
+    { id: "q1", scoringStatus: "MULTIPLE_CORRECT", acceptedAnswers: ["A", "B"], correctAnswer: "" },
+    { id: "q2", scoringStatus: "DROPPED", correctAnswer: "" }
+  ];
+  assert.equal(createAnswerKeyFingerprint(first), createAnswerKeyFingerprint(reordered));
+  assert.notEqual(createAnswerKeyFingerprint(first), createAnswerKeyFingerprint(changed));
+  assert.match(createAnswerKeyFingerprint(first), /^[a-f0-9]{64}$/);
 });
