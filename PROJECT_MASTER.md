@@ -18,6 +18,11 @@
 - Automated tests have NOT been run in this session. CI is intentionally deferred per current project direction.
 - No merge, Firebase deployment, data migration, or production claim has been made.
 
+
+## Branch reconciliation decision
+- `feature/question-level-scoring-strategy-2026-11-23` compares as 229 commits ahead and 83 behind `main`; its diff touches 55 files, including unrelated Community/UI/security work. Do not merge it wholesale. Audit and selectively port only scoring files after contract and caller review.
+- The `scoringVersion` type difference (Room `TestEntity` numeric value versus exam policy string identifier) is not yet confirmed as a defect: the candidate NEET contract explicitly permits numeric `1` as a temporary compatibility alias while requiring canonical string identity for new uploads. Trace every producer/consumer before changing storage.
+
 ## Next tasks
 1. Run targeted backend tests when CI/testing is resumed; inspect failures before merge.
 2. Audit NEET Android/backend parity for dropped, multiple-correct, all-options-correct, no-valid-option, and invalid-question handling against the versioned NEET contract and golden fixtures.
