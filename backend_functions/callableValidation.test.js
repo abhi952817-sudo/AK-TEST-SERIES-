@@ -4,6 +4,7 @@ const {
   evaluateTestAttempt,
   calculatePopulationPercentile,
   validateAndMergeAnswerKeys,
+  isRankingEligibleTest,
   getExamEligibility,
 } = require("./examScoring");
 const { validateSetAdminRoleAuth, assertActiveUserStatus } = require("./authHelper");
@@ -82,8 +83,7 @@ function validateCallableSubmission(
     throw err;
   }
 
-  const countsTowardRanking = (testDocData.countsTowardRanking === true || (testDocData.countsTowardRanking !== false && testDocData.isOfficial === true)) &&
-                              (testDocData.isOfficial === true || testDocData.isPublic === true);
+  const countsTowardRanking = isRankingEligibleTest(testDocData);
 
   // 4. Questions & answer key loading
   let questions = [];
