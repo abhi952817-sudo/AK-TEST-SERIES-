@@ -1200,3 +1200,29 @@ test("F-016: getTestAttemptSolutions successfully authorizes and returns solutio
 });
 
 
+
+test("Official public test defaults to ranking eligibility when countsTowardRanking is omitted", () => {
+  const context = { auth: { uid: "student_default_official" } };
+  const officialTest = {
+    id: "official_default_ranking",
+    status: "Published",
+    isPublic: true,
+    isOfficial: true,
+    targetExam: "NEET UG",
+    questionsJson: JSON.stringify([{ id: "q1" }])
+  };
+  const privateKeys = { questions: [{ id: "q1", correctAnswer: "A" }] };
+  const result = validateCallableSubmission(
+    {
+      testId: officialTest.id,
+      attemptSessionToken: "att_default_official",
+      answers: { q1: "A" },
+      timeSpentSeconds: 15
+    },
+    context,
+    officialTest,
+    privateKeys
+  );
+  assert.strictEqual(result.countsTowardRanking, true);
+  assert.strictEqual(result.score, 4);
+});
