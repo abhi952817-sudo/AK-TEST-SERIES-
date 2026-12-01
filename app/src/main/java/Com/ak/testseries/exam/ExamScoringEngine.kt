@@ -39,14 +39,21 @@ object ExamScoringEngine {
     fun areOptionsEquivalent(ans1: String, ans2: String, isNumerical: Boolean = false): Boolean {
         val a = ans1.trim().uppercase()
         val b = ans2.trim().uppercase()
-        if (a == b) return true
-        if (!isNumerical) {
-            val mapIndex = mapOf("1" to "A", "2" to "B", "3" to "C", "4" to "D", "5" to "E")
-            if (mapIndex[a] == b || mapIndex[b] == a) return true
+        // Numerical answers must be finite valid numbers even when the strings match.
+        // This keeps Android aligned with the backend strict-number contract.
+        if (isNumerical) {
+            val num1 = a.toDoubleOrNull() ?: return false
+            val num2 = b.toDoubleOrNull() ?: return false
+            return num1.isFinite() && num2.isFinite() && Math.abs(num1 - num2) < 0.0001
         }
+
+        if (a == b) return true
+        val mapIndex = mapOf("1" to "A", "2" to "B", "3" to "C", "4" to "D", "5" to "E")
+        if (mapIndex[a] == b || mapIndex[b] == a) return true
+
         val num1 = a.toDoubleOrNull()
         val num2 = b.toDoubleOrNull()
-        if (num1 != null && num2 != null) {
+        if (num1 != null && num2 != null && num1.isFinite() && num2.isFinite()) {
             return Math.abs(num1 - num2) < 0.0001
         }
         return false
