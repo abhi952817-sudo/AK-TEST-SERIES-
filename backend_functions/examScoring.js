@@ -402,7 +402,13 @@ function validateAndMergeAnswerKeys(testData, rawQuestions, privateKeyData) {
     const keyList = privateKeyData.questions || privateKeyData.keys || [];
     for (const item of keyList) {
       if (item && item.id) {
-        keyMap.set(String(item.id), item);
+        const questionId = String(item.id);
+        if (keyMap.has(questionId)) {
+          const err = new Error(`Private answer key contains duplicate question ID: ${questionId}`);
+          err.code = "failed-precondition";
+          throw err;
+        }
+        keyMap.set(questionId, item);
       }
     }
   }
