@@ -129,7 +129,7 @@ interface RecentSearchDao {
 
 @Database(
     entities = [TestEntity::class, QuestionEntity::class, AttemptEntity::class, SyllabusEntity::class, RecentSearchEntity::class, PdfSessionEntity::class],
-    version = 20,
+    version = 21,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -243,6 +243,16 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_20_21 = object : androidx.room.migration.Migration(20, 21) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE attempts ADD COLUMN negativeMarksPenalty REAL NOT NULL DEFAULT 0.0")
+                db.execSQL("ALTER TABLE attempts ADD COLUMN bonusCount INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE attempts ADD COLUMN bonusMarksEarned REAL NOT NULL DEFAULT 0.0")
+                db.execSQL("ALTER TABLE attempts ADD COLUMN subjectBreakdownJson TEXT NOT NULL DEFAULT '[]'")
+                db.execSQL("ALTER TABLE attempts ADD COLUMN scoringVersion TEXT")
+            }
+        }
+
         fun getDatabase(context: android.content.Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -250,8 +260,9 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "neet_test_series_db"
                 )
-                .addMigrations(MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20)
-                .fallbackToDestructiveMigration()
+                .addMigrations(MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21)
+                // Preserve all supported v15-v20 databases. Only legacy versions with no migration chain may reset.
+                .fallbackToDestructiveMigrationFrom(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)
                 .build()
                 INSTANCE = instance
                 instance
