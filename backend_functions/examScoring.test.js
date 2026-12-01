@@ -409,3 +409,85 @@ test("Duplicate private answer-key question IDs are rejected", () => {
     (err) => err.code === "failed-precondition" && /duplicate/i.test(err.message)
   );
 });
+
+
+test("NEET UG 2026 private grading metadata is merged only for the exact versioned policy", () => {
+  const testData = {
+    examId: "neet_ug",
+    examYear: 2026,
+    scoringVersion: "neet-ug-2026-v1",
+    stageId: "neet_main",
+    paperId: "neet_paper_1",
+    isOfficial: true,
+    isPublic: true
+  };
+  const rawQuestions = [
+    { id: "q1", question: "Question", correctAnswer: "" }
+  ];
+  const privateKeyData = {
+    questions: [{
+      id: "q1",
+      scoringStatus: "MULTIPLE_CORRECT",
+      acceptedAnswers: ["A", "C"],
+      explanation: "Trusted explanation"
+    }]
+  };
+
+  const merged = validateAndMergeAnswerKeys(testData, rawQuestions, privateKeyData);
+  assert.equal(merged.questions[0].scoringStatus, "MULTIPLE_CORRECT");
+  assert.deepEqual(merged.questions[0].acceptedAnswers, ["A", "C"]);
+  assert.equal(merged.questions[0].explanation, "Trusted explanation");
+  assert.deepEqual(merged.solutionKeys.q1, {
+    correctAnswer: undefined,
+    explanation: "Trusted explanation"
+  });
+  assert.equal(Object.hasOwn(merged.solutionKeys.q1, "scoringStatus"), false);
+  assert.equal(Object.hasOwn(merged.solutionKeys.q1, "acceptedAnswers"), false);
+});
+
+test("NEET UG 2026 private grading metadata rejects unknown status and malformed accepted answers", () => {
+  const testData = {
+    examId: "neet_ug",
+    examYear: 2026,
+    scoringVersion: "neet-ug-2026-v1",
+    stageId: "neet_main",
+    paperId: "neet_paper_1",
+    isOfficial: true,
+    isPublic: true
+  };
+  const rawQuestions = [{ id: "q1", correctAnswer: "" }];
+
+  assert.throws(
+    () => validateAndMergeAnswerKeys(testData, rawQuestions, {
+      questions: [{ id: "q1", scoringStatus: "GIVE_FREE_MARKS" }]
+    }),
+    error => error.code === "failed-precondition"
+  );
+
+  assert.throws(
+    () => validateAndMergeAnswerKeys(testData, rawQuestions, {
+      questions: [{ id: "q1", scoringStatus: "MULTIPLE_CORRECT", acceptedAnswers: ["A", "A"] }]
+    }),
+    error => error.code === "failed-precondition"
+  );
+});
+
+test("NEET special grading statuses are rejected when the exact year/version/stage/paper identity does not match", () => {
+  const identities = [
+    { examId: "neet_ug", examYear: 2025, scoringVersion: "neet-ug-2026-v1", stageId: "neet_main", paperId: "neet_paper_1" },
+    { examId: "neet_ug", examYear: 2026, scoringVersion: "1", stageId: "neet_main", paperId: "neet_paper_1" },
+    { examId: "neet_ug", examYear: 2026, scoringVersion: "neet-ug-2026-v1", stageId: "neet_other", paperId: "neet_paper_1" },
+    { examId: "neet_ug", examYear: 2026, scoringVersion: "neet-ug-2026-v1", stageId: "neet_main", paperId: "neet_paper_2" }
+  ];
+
+  for (const identity of identities) {
+    assert.throws(
+      () => validateAndMergeAnswerKeys(
+        { ...identity, isOfficial: true, isPublic: true },
+        [{ id: "q1", correctAnswer: "" }],
+        { questions: [{ id: "q1", scoringStatus: "DROPPED" }] }
+      ),
+      error => error.code === "failed-precondition"
+    );
+  }
+});
