@@ -610,3 +610,20 @@ test("Private answer-key validation rejects malformed IDs, extra IDs, and duplic
     error => error.code === "failed-precondition"
   );
 });
+
+
+test("Public question payload cannot inject trusted NEET exception grading metadata", () => {
+  const publicQuestion = {
+    id: "q1",
+    correctAnswer: "A",
+    scoringStatus: "DROPPED",
+    acceptedAnswers: ["A", "B"]
+  };
+  const merged = validateAndMergeAnswerKeys(
+    { isOfficial: false, isPublic: false },
+    [publicQuestion],
+    null
+  );
+  assert.equal(merged.questions[0].scoringStatus, "NORMAL");
+  assert.equal(Object.hasOwn(merged.questions[0], "acceptedAnswers"), false);
+});
