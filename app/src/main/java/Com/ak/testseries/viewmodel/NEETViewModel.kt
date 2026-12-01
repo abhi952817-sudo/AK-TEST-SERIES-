@@ -90,6 +90,36 @@ sealed class AiGenerationState {
     data class Error(val message: String) : AiGenerationState()
 }
 
+private fun AttemptEntity.withAuthoritativeServerResult(resultMap: Map<*, *>): AttemptEntity {
+    val serverSubjectBreakdown = resultMap["subjectBreakdown"] as? Collection<*>
+    val subjectJson = if (serverSubjectBreakdown != null) {
+        try {
+            JSONArray(serverSubjectBreakdown).toString()
+        } catch (_: Exception) {
+            subjectBreakdownJson
+        }
+    } else {
+        subjectBreakdownJson
+    }
+
+    return copy(
+        score = (resultMap["score"] as? Number)?.toDouble() ?: score,
+        maxScore = (resultMap["maxScore"] as? Number)?.toDouble() ?: maxScore,
+        percentile = (resultMap["percentile"] as? Number)?.toDouble() ?: percentile,
+        accuracy = (resultMap["accuracy"] as? Number)?.toDouble() ?: accuracy,
+        correctCount = (resultMap["correctCount"] as? Number)?.toInt() ?: correctCount,
+        incorrectCount = (resultMap["incorrectCount"] as? Number)?.toInt() ?: incorrectCount,
+        skippedCount = (resultMap["skippedCount"] as? Number)?.toInt() ?: skippedCount,
+        negativeMarksPenalty = (resultMap["negativeMarksPenalty"] as? Number)?.toDouble() ?: negativeMarksPenalty,
+        bonusCount = (resultMap["bonusCount"] as? Number)?.toInt() ?: bonusCount,
+        bonusMarksEarned = (resultMap["bonusMarksEarned"] as? Number)?.toDouble() ?: bonusMarksEarned,
+        subjectBreakdownJson = subjectJson,
+        scoringVersion = resultMap["scoringVersion"] as? String ?: scoringVersion,
+        verifiedServerSide = true,
+        submissionStatus = "CONFIRMED"
+    )
+}
+
 class NEETViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = AppDatabase.getDatabase(application)
@@ -4518,37 +4548,7 @@ class NEETViewModel(application: Application) : AndroidViewModel(application) {
                         val resultMap = callResult.data as? Map<*, *>
 
                         if (resultMap != null && (resultMap["success"] == true || resultMap["verifiedServerSide"] == true)) {
-                            val serverScore = (resultMap["score"] as? Number)?.toDouble() ?: attempt.score
-                            val serverMaxScore = (resultMap["maxScore"] as? Number)?.toDouble() ?: attempt.maxScore
-                            val serverPercentile = (resultMap["percentile"] as? Number)?.toDouble() ?: attempt.percentile
-                            val serverAccuracy = (resultMap["accuracy"] as? Number)?.toDouble() ?: attempt.accuracy
-                            val serverCorrect = (resultMap["correctCount"] as? Number)?.toInt() ?: attempt.correctCount
-                            val serverIncorrect = (resultMap["incorrectCount"] as? Number)?.toInt() ?: attempt.incorrectCount
-                            val serverSkipped = (resultMap["skippedCount"] as? Number)?.toInt() ?: attempt.skippedCount
-                            val serverNegativePenalty = (resultMap["negativeMarksPenalty"] as? Number)?.toDouble() ?: attempt.negativeMarksPenalty
-                            val serverBonusCount = (resultMap["bonusCount"] as? Number)?.toInt() ?: 0
-                            val serverBonusMarks = (resultMap["bonusMarksEarned"] as? Number)?.toDouble() ?: 0.0
-                            val serverSubjectBreakdown = try {
-                                org.json.JSONArray(resultMap["subjectBreakdown"] as? Collection<*> ?: emptyList<Any>()).toString()
-                            } catch (_: Exception) { "[]" }
-                            val serverScoringVersion = resultMap["scoringVersion"] as? String
-
-                            attempt = attempt.copy(
-                                score = serverScore,
-                                maxScore = serverMaxScore,
-                                percentile = serverPercentile,
-                                accuracy = serverAccuracy,
-                                correctCount = serverCorrect,
-                                incorrectCount = serverIncorrect,
-                                skippedCount = serverSkipped,
-                                negativeMarksPenalty = serverNegativePenalty,
-                                bonusCount = serverBonusCount,
-                                bonusMarksEarned = serverBonusMarks,
-                                subjectBreakdownJson = serverSubjectBreakdown,
-                                scoringVersion = serverScoringVersion,
-                                verifiedServerSide = true,
-                                submissionStatus = "CONFIRMED"
-                            )
+                            attempt = attempt.withAuthoritativeServerResult(resultMap)
 
                             withContext(Dispatchers.IO) {
                                 repository.insertAttempt(attempt)
@@ -6552,37 +6552,7 @@ class NEETViewModel(application: Application) : AndroidViewModel(application) {
                                 val callResult = callable.call(payload).await()
                                 val resultMap = callResult.data as? Map<*, *>
                                 if (resultMap != null && (resultMap["success"] == true || resultMap["verifiedServerSide"] == true)) {
-                                    val serverScore = (resultMap["score"] as? Number)?.toDouble() ?: localAttempt.score
-                                    val serverMaxScore = (resultMap["maxScore"] as? Number)?.toDouble() ?: localAttempt.maxScore
-                                    val serverPercentile = (resultMap["percentile"] as? Number)?.toDouble() ?: 0.0
-                                    val serverAccuracy = (resultMap["accuracy"] as? Number)?.toDouble() ?: localAttempt.accuracy
-                                    val serverCorrect = (resultMap["correctCount"] as? Number)?.toInt() ?: localAttempt.correctCount
-                                    val serverIncorrect = (resultMap["incorrectCount"] as? Number)?.toInt() ?: localAttempt.incorrectCount
-                                    val serverSkipped = (resultMap["skippedCount"] as? Number)?.toInt() ?: localAttempt.skippedCount
-                                    val serverNegativePenalty = (resultMap["negativeMarksPenalty"] as? Number)?.toDouble() ?: 0.0
-                                    val serverBonusCount = (resultMap["bonusCount"] as? Number)?.toInt() ?: 0
-                                    val serverBonusMarks = (resultMap["bonusMarksEarned"] as? Number)?.toDouble() ?: 0.0
-                                    val serverSubjectBreakdown = try {
-                                        org.json.JSONArray(resultMap["subjectBreakdown"] as? Collection<*> ?: emptyList<Any>()).toString()
-                                    } catch (_: Exception) { "[]" }
-                                    val serverScoringVersion = resultMap["scoringVersion"] as? String
-
-                                    val confirmedAttempt = localAttempt.copy(
-                                        score = serverScore,
-                                        maxScore = serverMaxScore,
-                                        percentile = serverPercentile,
-                                        accuracy = serverAccuracy,
-                                        correctCount = serverCorrect,
-                                        incorrectCount = serverIncorrect,
-                                        skippedCount = serverSkipped,
-                                        negativeMarksPenalty = serverNegativePenalty,
-                                        bonusCount = serverBonusCount,
-                                        bonusMarksEarned = serverBonusMarks,
-                                        subjectBreakdownJson = serverSubjectBreakdown,
-                                        scoringVersion = serverScoringVersion,
-                                        verifiedServerSide = true,
-                                        submissionStatus = "CONFIRMED"
-                                    )
+                                    val confirmedAttempt = localAttempt.withAuthoritativeServerResult(resultMap)
                                     repository.insertAttempt(confirmedAttempt)
                                 }
                             } catch (syncEx: Exception) {
