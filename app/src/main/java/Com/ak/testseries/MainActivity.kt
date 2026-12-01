@@ -4695,7 +4695,8 @@ fun ResultScreen(viewModel: NEETViewModel) {
                     timeSpentSeconds = result.timeSpentSeconds
                 )
             }
-            val penaltyTotal = if (result.verifiedServerSide) result.negativeMarksPenalty else breakdown.negativeMarksPenalty
+            val hasVersionedServerBreakdown = result.verifiedServerSide && result.scoringVersion != null && result.subjectBreakdownJson != "[]"
+            val penaltyTotal = if (hasVersionedServerBreakdown) result.negativeMarksPenalty else breakdown.negativeMarksPenalty
             val penaltyStr = if (penaltyTotal <= 0.0) "0" else "-${Com.ak.testseries.exam.ExamScoringEngine.formatMark(penaltyTotal)}"
 
             Card(
@@ -4755,7 +4756,7 @@ fun ResultScreen(viewModel: NEETViewModel) {
             Spacer(modifier = Modifier.height(8.dp))
 
             val subjectStats = remember(questions, result, activeTest) {
-                if (result.verifiedServerSide) {
+                if (hasVersionedServerBreakdown) {
                     try {
                         val subjectArray = org.json.JSONArray(result.subjectBreakdownJson)
                         (0 until subjectArray.length()).mapNotNull { index ->
