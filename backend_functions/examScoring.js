@@ -6,23 +6,24 @@
 const crypto = require("node:crypto");
 
 const VALID_ANSWER_OPTIONS = new Set(["A", "B", "C", "D", "E", "1", "2", "3", "4", "5"]);
+const STRICT_NUMBER_REGEX = /^[+-]?(\\d+(\\.\\d+)?|\\.\\d+)$/;
+
+function isVerifiedAnswerPart(value) {
+  const clean = String(value).trim().toUpperCase();
+  return VALID_ANSWER_OPTIONS.has(clean) ||
+    (STRICT_NUMBER_REGEX.test(clean) && Number.isFinite(Number(clean)));
+}
 
 function isAnswerKeyVerified(key) {
   if (!key) return false;
   const clean = String(key).trim().toUpperCase();
   if (clean.length === 0) return false;
-  if (VALID_ANSWER_OPTIONS.has(clean) || !isNaN(Number(clean))) return true;
   if (clean.includes(",")) {
-    const parts = clean.split(",").map(p => p.trim());
-    if (parts.length > 0 && parts.every(p => VALID_ANSWER_OPTIONS.has(p) || !isNaN(Number(p)))) {
-      return true;
-    }
+    const parts = clean.split(",").map(part => part.trim());
+    return parts.length > 0 && parts.every(isVerifiedAnswerPart);
   }
-  return false;
+  return isVerifiedAnswerPart(clean);
 }
-
-const STRICT_NUMBER_REGEX = /^[+-]?(\d+(\.\d+)?|\.\d+)$/;
-
 function parseStrictFiniteNumber(value) {
   if (value === null || value === undefined) return NaN;
   const trimmed = String(value).trim();
@@ -509,7 +510,14 @@ function validatePrivateScoringMetadata(testData, trustedKey) {
   const hasScoringMetadata =
     Object.prototype.hasOwnProperty.call(trustedKey, "scoringStatus") ||
     Object.prototype.hasOwnProperty.call(trustedKey, "acceptedAnswers");
-  if (!hasScoringMetadata) return { scoringStatus: "NORMAL" };
+  if (!hasScoringMetadata) {
+    if (!isAnswerKeyVerified(trustedKey.correctAnswer)) {
+      const err = new Error("NORMAL grading requires a verified correctAnswer.");
+      err.code = "failed-precondition";
+      throw err;
+    }
+    return { scoringStatus: "NORMAL" };
+  }
 
   const versionMatches =
     testData &&
