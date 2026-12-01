@@ -136,3 +136,11 @@
 - Additional integration blockers found before client completion: Android `AttemptEntity` has no bonus fields; online and pending sync both need to map the new server values; pending retry currently omits correct/wrong/skipped counters. The result screen recomputes subject breakdown from public `QuestionEntity` via the local engine, which cannot know private NTA exception statuses. A server-authoritative subject breakdown must be returned/persisted and used by result UI instead of recalculating special cases from public questions.
 - Room is still version 20 and still has `.fallbackToDestructiveMigration()`. Do not add bonus/subject-breakdown columns until historical migration coverage, exported schema, fallback policy, Firestore result hydration, result screen, analytics, and real migration tests are addressed. No Firebase deployment, Room migration, main merge, or release has been performed.
 - Next: finish backend review (including duplicate/malformed/extra private key IDs and result schema), add/verify subject breakdown on the authoritative backend result, then implement Android persistence/UI with a non-destructive Room migration and pending-sync counter fix. Continue exact-head tests and independent review; do not proceed to JEE until NEET contract is complete.
+
+
+## 2026-12-01 — Android scoring CI result verified
+- User correctly pointed out that workflow run 46610525179 had already completed successfully; this was verified directly from GitHub after the earlier response.
+- Workflow: NEET Scoring Targeted Tests; commit: ad1f04ce55556d38f6dd061a426021342d874033; branch: fix/align-ranking-answer-key-policy-2026-12-01.
+- Both jobs completed with success: backend-scoring (syntax + backend scoring tests) and android-scoring (focused Android scoring tests + Room schema upload). The Android job completed at 2026-12-01 08:53:35 UTC; the workflow completed at 08:53:36 UTC.
+- The prior Foojay plugin-resolution blocker is cleared for this run. This confirms the targeted workflow passed; it does not by itself prove all NEET 2026 exception-scoring work is complete or reviewed.
+- Next: inspect exact run/job logs and test scope, then continue the remaining NEET trusted-metadata, Android persistence/result parity, migration-safety, and independent-review tasks. Do not merge or deploy based only on this workflow pass.
