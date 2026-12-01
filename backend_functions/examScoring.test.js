@@ -9,6 +9,7 @@ const {
   evaluateTestAttempt,
   calculatePopulationPercentile,
   calculateScorePercentileFromCounts,
+  isRankingEligibleTest,
   normalizeExamKey,
 } = require("./examScoring.js");
 
@@ -383,3 +384,10 @@ test("Strict numerical equivalence rejects malformed and non-finite values", () 
   assert.strictEqual(areOptionsEquivalent("1e3", "1000", true), false);
 });
 
+
+test("Ranking eligibility policy is consistent for answer-key protection and production submission", () => {
+  assert.strictEqual(isRankingEligibleTest({ isOfficial: true, isPublic: true }), true);
+  assert.strictEqual(isRankingEligibleTest({ isOfficial: true, isPublic: true, countsTowardRanking: false }), false);
+  assert.strictEqual(isRankingEligibleTest({ isOfficial: false, isPublic: true, countsTowardRanking: true }), true);
+  assert.strictEqual(isRankingEligibleTest({ isOfficial: false, isPublic: false, countsTowardRanking: true }), false);
+});
