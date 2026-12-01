@@ -394,6 +394,92 @@ function isRankingEligibleTest(testData = {}) {
  *    - Merges private key if present.
  *    - Falls back to public question properties if private key is absent.
  */
+const NEET_UG_2026_POLICY_IDENTITY = Object.freeze({
+  examId: "neet_ug",
+  examYear: "2026",
+  scoringVersion: "neet-ug-2026-v1",
+  stageId: "neet_main",
+  paperId: "neet_paper_1"
+});
+const NEET_UG_2026_SCORING_STATUSES = new Set([
+  "NORMAL",
+  "MULTIPLE_CORRECT",
+  "ALL_OPTIONS_CORRECT",
+  "DROPPED",
+  "NO_VALID_OPTION",
+  "INVALID_QUESTION"
+]);
+const NEET_UG_2026_VALID_OPTIONS = new Set(["A", "B", "C", "D", "1", "2", "3", "4"]);
+
+function validatePrivateScoringMetadata(testData, trustedKey) {
+  const hasScoringMetadata =
+    Object.prototype.hasOwnProperty.call(trustedKey, "scoringStatus") ||
+    Object.prototype.hasOwnProperty.call(trustedKey, "acceptedAnswers");
+  if (!hasScoringMetadata) return { scoringStatus: "NORMAL" };
+
+  const versionMatches =
+    testData &&
+    testData.examId === NEET_UG_2026_POLICY_IDENTITY.examId &&
+    String(testData.examYear) === NEET_UG_2026_POLICY_IDENTITY.examYear &&
+    (testData.scoringVersion === NEET_UG_2026_POLICY_IDENTITY.scoringVersion ||
+      testData.scoringVersion === 1) &&
+    testData.stageId === NEET_UG_2026_POLICY_IDENTITY.stageId &&
+    testData.paperId === NEET_UG_2026_POLICY_IDENTITY.paperId;
+  if (!versionMatches) {
+    const err = new Error("NEET special grading metadata requires the exact NEET UG 2026 exam/year/version/stage/paper identity.");
+    err.code = "failed-precondition";
+    throw err;
+  }
+
+  const status = String(trustedKey.scoringStatus || "NORMAL").trim().toUpperCase();
+  if (!NEET_UG_2026_SCORING_STATUSES.has(status)) {
+    const err = new Error("Private answer key contains an unknown NEET scoring status.");
+    err.code = "failed-precondition";
+    throw err;
+  }
+
+  if (status === "MULTIPLE_CORRECT") {
+    let answers = trustedKey.acceptedAnswers;
+    if (answers == null && typeof trustedKey.correctAnswer === "string") {
+      answers = trustedKey.correctAnswer.split(",");
+    }
+    if (!Array.isArray(answers)) {
+      const err = new Error("MULTIPLE_CORRECT requires acceptedAnswers or a comma-separated correctAnswer.");
+      err.code = "failed-precondition";
+      throw err;
+    }
+    const normalized = answers.map(value => String(value).trim().toUpperCase());
+    if (normalized.length < 2 ||
+        normalized.some(value => !NEET_UG_2026_VALID_OPTIONS.has(value)) ||
+        new Set(normalized).size !== normalized.length) {
+      const err = new Error("MULTIPLE_CORRECT acceptedAnswers must contain at least two unique valid NEET options.");
+      err.code = "failed-precondition";
+      throw err;
+    }
+    return { scoringStatus: status, acceptedAnswers: normalized };
+  }
+
+  if (Object.prototype.hasOwnProperty.call(trustedKey, "acceptedAnswers")) {
+    const err = new Error("acceptedAnswers is only valid with MULTIPLE_CORRECT status.");
+    err.code = "failed-precondition";
+    throw err;
+  }
+
+  if (status === "NORMAL") {
+    if (!isAnswerKeyVerified(trustedKey.correctAnswer)) {
+      const err = new Error("NORMAL NEET grading requires a verified correctAnswer.");
+      err.code = "failed-precondition";
+      throw err;
+    }
+  } else if (trustedKey.correctAnswer != null && String(trustedKey.correctAnswer).trim() !== "") {
+    const err = new Error(status + " must not include a correctAnswer.");
+    err.code = "failed-precondition";
+    throw err;
+  }
+
+  return { scoringStatus: status };
+}
+
 function validateAndMergeAnswerKeys(testData, rawQuestions, privateKeyData) {
   const countsTowardRanking = isRankingEligibleTest(testData);
 
@@ -423,10 +509,12 @@ function validateAndMergeAnswerKeys(testData, rawQuestions, privateKeyData) {
     const qId = String(q.id);
     if (keyMap.has(qId)) {
       const trusted = keyMap.get(qId);
+      const scoringMetadata = validatePrivateScoringMetadata(testData, trusted);
       return {
         ...q,
-        correctAnswer: trusted.correctAnswer,
-        explanation: trusted.explanation || q.explanation || ""
+        correctAnswer: trusted.correctAnswer || "",
+        explanation: trusted.explanation || q.explanation || "",
+        ...scoringMetadata
       };
     } else {
       if (countsTowardRanking) {
