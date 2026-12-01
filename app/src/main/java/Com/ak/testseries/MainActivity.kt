@@ -4695,7 +4695,7 @@ fun ResultScreen(viewModel: NEETViewModel) {
                     timeSpentSeconds = result.timeSpentSeconds
                 )
             }
-            val penaltyTotal = breakdown.negativeMarksPenalty
+            val penaltyTotal = if (result.verifiedServerSide) result.negativeMarksPenalty else breakdown.negativeMarksPenalty
             val penaltyStr = if (penaltyTotal <= 0.0) "0" else "-${Com.ak.testseries.exam.ExamScoringEngine.formatMark(penaltyTotal)}"
 
             Card(
@@ -4724,6 +4724,20 @@ fun ResultScreen(viewModel: NEETViewModel) {
                         StatMetricColumn(if (selectedLanguage == AppLanguage.HINDI) "छोड़े" else "Skipped", "${result.skippedCount}", MaterialTheme.colorScheme.onSurfaceVariant)
                         StatMetricColumn(if (selectedLanguage == AppLanguage.HINDI) "समय" else "Time", "${result.timeSpentSeconds / 60}m", MaterialTheme.colorScheme.primary)
                     }
+                    if (result.bonusCount > 0 || result.bonusMarksEarned > 0.0) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = if (selectedLanguage == AppLanguage.HINDI)
+                                "बोनस अंक: +${Com.ak.testseries.exam.ExamScoringEngine.formatMark(result.bonusMarksEarned)} (${result.bonusCount} प्रश्न)"
+                            else
+                                "Bonus marks: +${Com.ak.testseries.exam.ExamScoringEngine.formatMark(result.bonusMarksEarned)} (${result.bonusCount} questions)",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center
+                        )
+                    }
                     Spacer(modifier = Modifier.height(12.dp))
                     val solutionsText = if (showSolutions) {
                         if (selectedLanguage == AppLanguage.HINDI) "विस्तृत समाधान छुपाएं" else "Hide Solutions"
@@ -4741,29 +4755,51 @@ fun ResultScreen(viewModel: NEETViewModel) {
             Spacer(modifier = Modifier.height(8.dp))
 
             val subjectStats = remember(questions, result, activeTest) {
-                val ansObj = try {
-                    org.json.JSONObject(result.answersJson)
-                } catch (e: Exception) {
-                    org.json.JSONObject()
-                }
-                val userAnswers = mutableMapOf<String, String>()
-                for (q in questions) {
-                    if (ansObj.has(q.id)) {
-                        val selected = when (val optVal = ansObj.opt(q.id)) {
-                            is org.json.JSONObject -> optVal.optString("ans", "")
-                            is String -> optVal
-                            else -> ""
+                if (result.verifiedServerSide) {
+                    try {
+                        val subjectArray = org.json.JSONArray(result.subjectBreakdownJson)
+                        (0 until subjectArray.length()).mapNotNull { index ->
+                            val item = subjectArray.optJSONObject(index) ?: return@mapNotNull null
+                            Com.ak.testseries.exam.SubjectStatData(
+                                subject = item.optString("subject", "General"),
+                                total = item.optInt("total"),
+                                correct = item.optInt("correctCount"),
+                                incorrect = item.optInt("wrongCount"),
+                                score = item.optDouble("score"),
+                                maxScore = item.optDouble("maxScore"),
+                                unanswered = item.optInt("unansweredCount"),
+                                bonusCount = item.optInt("bonusCount"),
+                                bonusMarksEarned = item.optDouble("bonusMarksEarned")
+                            )
                         }
-                        if (selected.isNotEmpty()) {
-                            userAnswers[q.id] = selected
+                    } catch (_: Exception) {
+                        emptyList()
+                    }
+                } else {
+                    val ansObj = try {
+                        org.json.JSONObject(result.answersJson)
+                    } catch (e: Exception) {
+                        org.json.JSONObject()
+                    }
+                    val userAnswers = mutableMapOf<String, String>()
+                    for (q in questions) {
+                        if (ansObj.has(q.id)) {
+                            val selected = when (val optVal = ansObj.opt(q.id)) {
+                                is org.json.JSONObject -> optVal.optString("ans", "")
+                                is String -> optVal
+                                else -> ""
+                            }
+                            if (selected.isNotEmpty()) {
+                                userAnswers[q.id] = selected
+                            }
                         }
                     }
+                    Com.ak.testseries.exam.ExamScoringEngine.evaluateSubjectBreakdown(
+                        targetExam = activeTest?.targetExam ?: "NEET UG",
+                        questions = questions,
+                        userAnswers = userAnswers
+                    )
                 }
-                Com.ak.testseries.exam.ExamScoringEngine.evaluateSubjectBreakdown(
-                    targetExam = activeTest?.targetExam ?: "NEET UG",
-                    questions = questions,
-                    userAnswers = userAnswers
-                )
             }
 
             if (subjectStats.isNotEmpty()) {
@@ -4908,13 +4944,25 @@ fun ResultScreen(viewModel: NEETViewModel) {
                                             Text(if (selectedLanguage == AppLanguage.HINDI) "गलत" else "Wrong", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             Text("${stat.incorrect}", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.error)
                                         }
-                                        val skippedForSubject = stat.total - (stat.correct + stat.incorrect)
+                                        val skippedForSubject = stat.unanswered
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             Text(if (selectedLanguage == AppLanguage.HINDI) "छोड़े गए" else "Skipped", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             Text("$skippedForSubject", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                     }
                                     
+                                    if (stat.bonusCount > 0 || stat.bonusMarksEarned > 0.0) {
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Text(
+                                            text = if (selectedLanguage == AppLanguage.HINDI)
+                                                "बोनस: +${Com.ak.testseries.exam.ExamScoringEngine.formatMark(stat.bonusMarksEarned)} (${stat.bonusCount} प्रश्न)"
+                                            else
+                                                "Bonus: +${Com.ak.testseries.exam.ExamScoringEngine.formatMark(stat.bonusMarksEarned)} (${stat.bonusCount} questions)",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.tertiary
+                                        )
+                                    }
                                     Spacer(modifier = Modifier.height(16.dp))
                                     
                                     // Custom learning recommendation feedback based on subject performance
