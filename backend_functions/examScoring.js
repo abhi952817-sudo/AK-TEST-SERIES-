@@ -628,11 +628,15 @@ function validateAndMergeAnswerKeys(testData, rawQuestions, privateKeyData) {
 
   const mergedQuestions = rawQuestions.map(q => {
     const qId = q.id.trim();
+    const publicQuestion = { ...q };
+    delete publicQuestion.scoringStatus;
+    delete publicQuestion.acceptedAnswers;
+
     if (keyMap.has(qId)) {
       const trusted = keyMap.get(qId);
       const scoringMetadata = validatePrivateScoringMetadata(testData, trusted);
       return {
-        ...q,
+        ...publicQuestion,
         correctAnswer: trusted.correctAnswer || "",
         explanation: trusted.explanation || q.explanation || "",
         ...scoringMetadata
@@ -644,9 +648,10 @@ function validateAndMergeAnswerKeys(testData, rawQuestions, privateKeyData) {
       throw err;
     }
     return {
-      ...q,
+      ...publicQuestion,
       correctAnswer: q.correctAnswer || "",
-      explanation: q.explanation || ""
+      explanation: q.explanation || "",
+      scoringStatus: "NORMAL"
     };
   });
 
