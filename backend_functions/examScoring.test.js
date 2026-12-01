@@ -553,3 +553,34 @@ test("NEET UG 2026 ALL_OPTIONS_CORRECT awards only when attempted; dropped and i
   assert.equal(result.bonusMarksEarned, 8);
   assert.equal(result.finalScore, 8);
 });
+
+
+test("NEET UG 2026 authoritative subject breakdown includes private bonus marks without inflating accuracy", () => {
+  const result = evaluateTestAttempt(
+    "NEET UG",
+    [
+      { id: "p1", subject: "Physics", correctAnswer: "A", scoringStatus: "NORMAL" },
+      { id: "p2", subject: "Physics", correctAnswer: "", scoringStatus: "DROPPED" },
+      { id: "c1", subject: "Chemistry", correctAnswer: "", acceptedAnswers: ["A", "C"], scoringStatus: "MULTIPLE_CORRECT" },
+      { id: "b1", subject: "Biology", correctAnswer: "", scoringStatus: "ALL_OPTIONS_CORRECT" }
+    ],
+    { p1: "A", c1: "C", b1: "B" }
+  );
+
+  assert.deepEqual(result.subjectBreakdown.map(item => ({
+    subject: item.subject,
+    total: item.total,
+    correctCount: item.correctCount,
+    wrongCount: item.wrongCount,
+    unansweredCount: item.unansweredCount,
+    bonusCount: item.bonusCount,
+    bonusMarksEarned: item.bonusMarksEarned,
+    score: item.score,
+    maxScore: item.maxScore,
+    accuracyPercent: item.accuracyPercent
+  })), [
+    { subject: "Physics", total: 2, correctCount: 1, wrongCount: 0, unansweredCount: 1, bonusCount: 1, bonusMarksEarned: 4, score: 8, maxScore: 8, accuracyPercent: 100 },
+    { subject: "Chemistry", total: 1, correctCount: 1, wrongCount: 0, unansweredCount: 0, bonusCount: 0, bonusMarksEarned: 0, score: 4, maxScore: 4, accuracyPercent: 100 },
+    { subject: "Biology", total: 1, correctCount: 0, wrongCount: 0, unansweredCount: 0, bonusCount: 1, bonusMarksEarned: 4, score: 4, maxScore: 4, accuracyPercent: 0 }
+  ]);
+});
