@@ -491,3 +491,65 @@ test("NEET special grading statuses are rejected when the exact year/version/sta
     );
   }
 });
+
+
+test("NEET UG 2026 exception statuses award bonus separately from ordinary correct counts", () => {
+  const questions = [
+    { id: "normal", correctAnswer: "A", scoringStatus: "NORMAL" },
+    { id: "multi", correctAnswer: "", acceptedAnswers: ["A", "C"], scoringStatus: "MULTIPLE_CORRECT" },
+    { id: "all", correctAnswer: "", scoringStatus: "ALL_OPTIONS_CORRECT" },
+    { id: "dropped", correctAnswer: "", scoringStatus: "DROPPED" },
+    { id: "no-valid", correctAnswer: "", scoringStatus: "NO_VALID_OPTION" },
+    { id: "invalid", correctAnswer: "", scoringStatus: "INVALID_QUESTION" }
+  ];
+  const answers = {
+    normal: "A",
+    multi: "C",
+    all: "B",
+    dropped: "",
+    "no-valid": "D"
+  };
+
+  const result = evaluateTestAttempt("NEET UG", questions, answers, 60);
+  assert.equal(result.correctCount, 2);
+  assert.equal(result.wrongCount, 0);
+  assert.equal(result.unansweredCount, 2);
+  assert.equal(result.attemptedCount, 4);
+  assert.equal(result.bonusCount, 4);
+  assert.equal(result.bonusMarksEarned, 16);
+  assert.equal(result.positiveMarksEarned, 8);
+  assert.equal(result.negativeMarksPenalty, 0);
+  assert.equal(result.rawScore, 24);
+  assert.equal(result.finalScore, 24);
+  assert.equal(result.maxScore, 24);
+  assert.equal(result.accuracyPercent, 100);
+});
+
+test("NEET UG 2026 MULTIPLE_CORRECT rejects unaccepted options with the normal negative mark", () => {
+  const result = evaluateTestAttempt(
+    "NEET UG",
+    [{ id: "multi", correctAnswer: "", acceptedAnswers: ["A", "C"], scoringStatus: "MULTIPLE_CORRECT" }],
+    { multi: "B" }
+  );
+  assert.equal(result.correctCount, 0);
+  assert.equal(result.wrongCount, 1);
+  assert.equal(result.negativeMarksPenalty, 1);
+  assert.equal(result.bonusCount, 0);
+  assert.equal(result.finalScore, 0);
+});
+
+test("NEET UG 2026 ALL_OPTIONS_CORRECT awards only when attempted; dropped and invalid questions award when blank", () => {
+  const result = evaluateTestAttempt(
+    "NEET UG",
+    [
+      { id: "all-blank", correctAnswer: "", scoringStatus: "ALL_OPTIONS_CORRECT" },
+      { id: "dropped-blank", correctAnswer: "", scoringStatus: "DROPPED" },
+      { id: "invalid-blank", correctAnswer: "", scoringStatus: "INVALID_QUESTION" }
+    ],
+    {}
+  );
+  assert.equal(result.unansweredCount, 3);
+  assert.equal(result.bonusCount, 2);
+  assert.equal(result.bonusMarksEarned, 8);
+  assert.equal(result.finalScore, 8);
+});
