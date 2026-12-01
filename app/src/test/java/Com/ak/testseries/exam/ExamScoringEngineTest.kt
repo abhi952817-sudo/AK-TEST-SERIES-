@@ -350,4 +350,13 @@ class ExamScoringEngineTest {
         assertTrue(ExamScoringEngine.areOptionsEquivalent("12.25", "12.250", isNumerical = true))
     }
 
+
+    @Test
+    fun testAnswerKeyVerificationRejectsNonFiniteNumbersAndAcceptsFiniteZero() {
+        assertTrue(ExamScoringEngine.isAnswerKeyVerified("42.5"))
+        assertTrue(ExamScoringEngine.isAnswerKeyVerified("0"))
+        assertFalse(ExamScoringEngine.isAnswerKeyVerified("Infinity"))
+        assertFalse(ExamScoringEngine.isAnswerKeyVerified("-Infinity"))
+        assertFalse(ExamScoringEngine.isAnswerKeyVerified("NaN"))
+    }
 }
