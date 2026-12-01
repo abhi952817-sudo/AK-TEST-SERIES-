@@ -6,11 +6,14 @@ admin.initializeApp();
 // Never let privileged Cloud Functions silently operate on the unrelated (default) database.
 const FIRESTORE_DATABASE_ID =
   process.env.FIRESTORE_DATABASE_ID || "ai-studio-android-aktestse-9fa19369-81c5-4d42-bf79-ab4f9f40d4bf";
+const NEET_UG_2026_SOURCE_URL = "https://nta.gov.in/cms/uploads/neet_Information_Bulletin_2026_6aee60b758.pdf";
+const SCORING_ENGINE_ID = "universal-exam-scoring-v1";
 const db = admin.firestore(FIRESTORE_DATABASE_ID);
 const {
   evaluateTestAttempt,
   calculatePopulationPercentile,
   validateAndMergeAnswerKeys,
+  createAnswerKeyFingerprint,
   isRankingEligibleTest,
   getExamEligibility,
   normalizeExamKey,
@@ -276,6 +279,24 @@ exports.submitTestAttemptServerSide = functions.https.onCall(async (data, contex
     );
   }
 
+  const answerKeyFingerprint = createAnswerKeyFingerprint(questions);
+  const scoringPolicyIdentity = {
+    examId: testData.examId || null,
+    examYear: testData.examYear == null ? null : String(testData.examYear),
+    scoringVersion: testData.scoringVersion == null ? null : String(testData.scoringVersion),
+    stageId: testData.stageId || null,
+    paperId: testData.paperId || null
+  };
+  const isNeetUg2026Policy =
+    scoringPolicyIdentity.examId === "neet_ug" &&
+    scoringPolicyIdentity.examYear === "2026" &&
+    (scoringPolicyIdentity.scoringVersion === "neet-ug-2026-v1" || scoringPolicyIdentity.scoringVersion === "1") &&
+    scoringPolicyIdentity.stageId === "neet_main" &&
+    scoringPolicyIdentity.paperId === "neet_paper_1";
+  const scoringSourceUrl = isNeetUg2026Policy
+    ? NEET_UG_2026_SOURCE_URL
+    : (typeof testData.scoringSourceUrl === "string" ? testData.scoringSourceUrl : null);
+
   // Validate question IDs and payload format
   const validQuestionIds = new Set(questions.map(q => String(q.id)));
   for (const qId of Object.keys(answers)) {
@@ -367,6 +388,11 @@ exports.submitTestAttemptServerSide = functions.https.onCall(async (data, contex
           bonusCount: existing.bonusCount || 0,
           bonusMarksEarned: existing.bonusMarksEarned || 0,
           subjectBreakdown: existing.subjectBreakdown || [],
+          scoringPolicyIdentity: existing.scoringPolicyIdentity || null,
+          scoringSourceUrl: existing.scoringSourceUrl || null,
+          answerKeyFingerprint: existing.answerKeyFingerprint || null,
+          scoringEngine: existing.scoringEngine || null,
+          scoringVersion: existing.scoringVersion || null,
           isFirstAttempt: existing.isFirstAttempt || false,
           countsTowardRanking: existing.countsTowardRanking || false,
           isRetry: true
@@ -472,7 +498,11 @@ exports.submitTestAttemptServerSide = functions.https.onCall(async (data, contex
       bonusCount: evalResult.bonusCount,
       bonusMarksEarned: evalResult.bonusMarksEarned,
       subjectBreakdown: evalResult.subjectBreakdown,
-      scoringVersion: testData.scoringVersion || null,
+      scoringPolicyIdentity,
+      scoringSourceUrl,
+      answerKeyFingerprint,
+      scoringEngine: SCORING_ENGINE_ID,
+      scoringVersion: testData.scoringVersion == null ? null : String(testData.scoringVersion),
       timeSpentSeconds: cleanTimeSpent,
       dateTaken: clientTimestamp || Date.now(),
       answersJson: typeof answers === "string" ? answers : JSON.stringify(answers),
@@ -548,7 +578,11 @@ exports.submitTestAttemptServerSide = functions.https.onCall(async (data, contex
       bonusCount: evalResult.bonusCount,
       bonusMarksEarned: evalResult.bonusMarksEarned,
       subjectBreakdown: evalResult.subjectBreakdown,
-      scoringVersion: testData.scoringVersion || null,
+      scoringPolicyIdentity,
+      scoringSourceUrl,
+      answerKeyFingerprint,
+      scoringEngine: SCORING_ENGINE_ID,
+      scoringVersion: testData.scoringVersion == null ? null : String(testData.scoringVersion),
       isFirstAttempt,
       countsTowardRanking,
     };
