@@ -8,7 +8,10 @@ data class SubjectStatData(
     var correct: Int = 0,
     var incorrect: Int = 0,
     var score: Double = 0.0,
-    var maxScore: Double = 0.0
+    var maxScore: Double = 0.0,
+    var unanswered: Int = 0,
+    var bonusCount: Int = 0,
+    var bonusMarksEarned: Double = 0.0
 ) {
     val accuracy: Float get() = if (total > 0) (correct.toFloat() / (correct + incorrect).coerceAtLeast(1).toFloat()) * 100f else 0f
     val formattedScore: String get() = ExamScoringEngine.formatMark(score)
@@ -290,7 +293,7 @@ object ExamScoringEngine {
             val isKeyVerified = isAnswerKeyVerified(correctOpt)
 
             if (userOpt.isNullOrEmpty()) {
-                // Unanswered / skipped
+                stat.unanswered++
             } else {
                 if (!isKeyVerified) {
                     // Unverified key
