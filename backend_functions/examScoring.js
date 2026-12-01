@@ -274,50 +274,96 @@ function evaluateTestAttempt(targetExam, questions, userAnswers, timeSpentSecond
   let correctCount = 0;
   let wrongCount = 0;
   let unansweredCount = 0;
+  let attemptedCount = 0;
+  let bonusCount = 0;
 
   let positiveMarksEarned = 0.0;
   let negativeMarksPenalty = 0.0;
+  let bonusMarksEarned = 0.0;
   let maxPossible = 0.0;
 
+  const allowedStatuses = NEET_UG_2026_SCORING_STATUSES;
   for (const q of questions) {
     const qId = q.id;
     const rawUserOpt = userAnswers[qId] ? (typeof userAnswers[qId] === "object" ? userAnswers[qId].ans : userAnswers[qId]) : null;
     const userOpt = rawUserOpt ? String(rawUserOpt).trim().toUpperCase() : "";
     const correctOpt = q.correctAnswer ? String(q.correctAnswer).trim().toUpperCase() : "";
-    const isKeyVerified = isAnswerKeyVerified(correctOpt);
+    const status = String(q.scoringStatus || "NORMAL").trim().toUpperCase();
+    if (!allowedStatuses.has(status)) {
+      const error = new Error("Unsupported or unverified question scoring status: " + status + ".");
+      error.code = "failed-precondition";
+      throw error;
+    }
 
     const scheme = isMultiScheme
       ? getMarkingSchemeForQuestion(exam, q.section, q.subject, q.questionType)
       : baseScheme;
-
     maxPossible += scheme.pos;
 
     const isTitaOrNumerical = (q.questionType || "").toUpperCase() === "TITA" ||
       (q.questionType || "").toUpperCase() === "NUMERICAL" ||
       (q.questionType || "").toUpperCase() === "NUMERICAL_VALUE";
-
     const effectiveNegMark = (isCat && isTitaOrNumerical) ? 0.0 : scheme.neg;
+    const isAnswered = Boolean(userOpt && userOpt !== "SKIPPED");
 
-    if (!userOpt || userOpt === "SKIPPED") {
-      unansweredCount++;
-    } else {
-      if (!isKeyVerified) {
-        // Unverified answer key: 0 marks and no penalty
-      } else if (isUserAnswerCorrect(userOpt, correctOpt, isTitaOrNumerical)) {
+    if (!isAnswered) unansweredCount++;
+    else attemptedCount++;
+
+    if (status === "DROPPED" || status === "NO_VALID_OPTION" || status === "INVALID_QUESTION") {
+      bonusCount++;
+      bonusMarksEarned += scheme.pos;
+      continue;
+    }
+
+    if (status === "ALL_OPTIONS_CORRECT") {
+      if (isAnswered) {
+        bonusCount++;
+        bonusMarksEarned += scheme.pos;
+      }
+      continue;
+    }
+
+    if (!isAnswered) continue;
+
+    if (status === "MULTIPLE_CORRECT") {
+      const acceptedAnswers = Array.isArray(q.acceptedAnswers)
+        ? q.acceptedAnswers.map(value => String(value).trim().toUpperCase())
+        : (correctOpt ? correctOpt.split(",").map(value => value.trim()) : []);
+      if (acceptedAnswers.length < 2 ||
+          acceptedAnswers.some(value => !NEET_UG_2026_VALID_OPTIONS.has(value)) ||
+          new Set(acceptedAnswers).size !== acceptedAnswers.length) {
+        const error = new Error("MULTIPLE_CORRECT requires at least two unique, valid accepted answers.");
+        error.code = "failed-precondition";
+        throw error;
+      }
+      if (isUserAnswerCorrect(userOpt, acceptedAnswers.join(", "), isTitaOrNumerical)) {
         correctCount++;
         positiveMarksEarned += scheme.pos;
       } else {
         wrongCount++;
         negativeMarksPenalty += effectiveNegMark;
       }
+      continue;
+    }
+
+    const isKeyVerified = isAnswerKeyVerified(correctOpt);
+    if (!isKeyVerified) {
+      // Unverified normal answer key: no marks and no accuracy distortion.
+    } else if (isUserAnswerCorrect(userOpt, correctOpt, isTitaOrNumerical)) {
+      correctCount++;
+      positiveMarksEarned += scheme.pos;
+    } else {
+      wrongCount++;
+      negativeMarksPenalty += effectiveNegMark;
     }
   }
 
-  // Round maxPossible and calculate final scores
-  const rawScore = positiveMarksEarned - negativeMarksPenalty;
+  const rawScore = positiveMarksEarned + bonusMarksEarned - negativeMarksPenalty;
   const finalScore = Math.max(0.0, rawScore);
-  const attemptedCount = correctCount + wrongCount;
-  const accuracyPercent = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 10000) / 100 : 0.0;
+  const accuracyDenominator = correctCount + wrongCount;
+  const accuracyPercent = accuracyDenominator > 0
+    ? Math.round((correctCount / accuracyDenominator) * 10000) / 100
+    : 0.0;
 
   return {
     totalQuestions: questions.length,
@@ -325,13 +371,15 @@ function evaluateTestAttempt(targetExam, questions, userAnswers, timeSpentSecond
     correctCount,
     wrongCount,
     unansweredCount,
+    bonusCount,
     positiveMarksEarned: Math.round(positiveMarksEarned * 100) / 100,
     negativeMarksPenalty: Math.round(negativeMarksPenalty * 100) / 100,
+    bonusMarksEarned: Math.round(bonusMarksEarned * 100) / 100,
     rawScore: Math.round(rawScore * 100) / 100,
     finalScore: Math.round(finalScore * 100) / 100,
     maxScore: Math.round(maxPossible * 100) / 100,
     accuracyPercent,
-    percentile: 0.0, // Population-based percentile computed against candidate cohort
+    percentile: 0.0,
     timeSpentSeconds,
     correctMarksPerQuestion: baseScheme.pos,
     negativeMarksPerQuestion: baseScheme.neg,
