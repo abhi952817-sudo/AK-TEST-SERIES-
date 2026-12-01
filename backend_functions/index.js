@@ -366,6 +366,7 @@ exports.submitTestAttemptServerSide = functions.https.onCall(async (data, contex
           negativeMarksPenalty: existing.negativeMarksPenalty || 0,
           bonusCount: existing.bonusCount || 0,
           bonusMarksEarned: existing.bonusMarksEarned || 0,
+          subjectBreakdown: existing.subjectBreakdown || [],
           isFirstAttempt: existing.isFirstAttempt || false,
           countsTowardRanking: existing.countsTowardRanking || false,
           isRetry: true
@@ -470,6 +471,7 @@ exports.submitTestAttemptServerSide = functions.https.onCall(async (data, contex
       negativeMarksPenalty: evalResult.negativeMarksPenalty,
       bonusCount: evalResult.bonusCount,
       bonusMarksEarned: evalResult.bonusMarksEarned,
+      subjectBreakdown: evalResult.subjectBreakdown,
       scoringVersion: testData.scoringVersion || null,
       timeSpentSeconds: cleanTimeSpent,
       dateTaken: clientTimestamp || Date.now(),
@@ -545,6 +547,7 @@ exports.submitTestAttemptServerSide = functions.https.onCall(async (data, contex
       negativeMarksPenalty: evalResult.negativeMarksPenalty,
       bonusCount: evalResult.bonusCount,
       bonusMarksEarned: evalResult.bonusMarksEarned,
+      subjectBreakdown: evalResult.subjectBreakdown,
       scoringVersion: testData.scoringVersion || null,
       isFirstAttempt,
       countsTowardRanking,
