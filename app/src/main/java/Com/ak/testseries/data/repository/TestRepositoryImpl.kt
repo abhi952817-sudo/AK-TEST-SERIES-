@@ -8,6 +8,7 @@ import Com.ak.testseries.domain.repository.TestRepository
 import Com.ak.testseries.domain.source.AppConfig
 import Com.ak.testseries.domain.source.RemoteDataSource
 import Com.ak.testseries.domain.source.UserProfile
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.withTimeout
@@ -28,12 +29,15 @@ class TestRepositoryImpl(
         try {
             remoteDataSource.observeTests()
                 .catch { error ->
+                    if (error is CancellationException) throw error
                     android.util.Log.e("TestRepositoryImpl", "Live verified-test sync failed.", error)
                     throw error
                 }
                 .collect { remoteTests ->
                     persistRemoteTests(remoteTests)
                 }
+        } catch (error: CancellationException) {
+            throw error
         } catch (error: Exception) {
             android.util.Log.e("TestRepositoryImpl", "Unable to keep verified tests synchronized.", error)
         }
@@ -115,6 +119,8 @@ class TestRepositoryImpl(
                 if (questions.isNotEmpty()) {
                     localDataSource.insertQuestions(questions)
                 }
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
                 android.util.Log.e(
                     "TestRepositoryImpl",
