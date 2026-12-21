@@ -47,9 +47,19 @@ object UniversalAIContext {
      */
     fun getApplicableSections(examConfig: ExamConfig, subject: String): List<SectionConfig> {
         val cleanSubject = subject.trim()
-        if (cleanSubject.isBlank() || cleanSubject.equals("All Subjects", ignoreCase = true)) {
-            return emptyList()
+        if (cleanSubject.isBlank()) return emptyList()
+
+        if (cleanSubject.equals("All Subjects", ignoreCase = true)) {
+            // All-subject generation is safe only when the exam resolves to one unambiguous
+            // stage and paper. The batch planner supplies the exact per-subject allocation.
+            val paper = examConfig.stages.singleOrNull()?.papers?.singleOrNull()
+                ?: return emptyList()
+            if (paper.subjects.isEmpty() || paper.subjects.any { it.sections.isEmpty() }) {
+                return emptyList()
+            }
+            return paper.subjects.flatMap { it.sections }
         }
+
         val allSubjects = examConfig.stages.flatMap { it.papers.flatMap { p -> p.subjects } }
         val matches = allSubjects.filter {
             it.subjectName.equals(cleanSubject, ignoreCase = true) ||
